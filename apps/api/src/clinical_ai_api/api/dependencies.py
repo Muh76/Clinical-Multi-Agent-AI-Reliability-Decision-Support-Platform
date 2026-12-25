@@ -1,20 +1,20 @@
 from typing import Annotated
 from uuid import uuid4
 
+from clinical_ai_agents import AgentWorkflowOrchestrator, SafetyAwareClinicalWorkflowRunner
+from clinical_ai_platform.cache import CacheService, get_redis
+from clinical_ai_platform.cache.redis import RedisClient
+from clinical_ai_platform.core.config import Settings, get_settings
+from clinical_ai_platform.db import get_engine, get_session
 from fastapi import Depends, Header, Request
-from redis.asyncio import Redis
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession
 
-from clinical_ai_agents import AgentWorkflowOrchestrator, SafetyAwareClinicalWorkflowRunner
 from clinical_ai_api.core.agent_container import AgentContainer
 from clinical_ai_api.services.evaluation import EvaluationService
 from clinical_ai_api.services.health import HealthService
 from clinical_ai_api.services.patients import PatientService
 from clinical_ai_api.services.safety import SafetyService
 from clinical_ai_api.services.workflows import EvidenceGroundingWorkflowService
-from clinical_ai_platform.cache import CacheService, get_redis
-from clinical_ai_platform.core.config import Settings, get_settings
-from clinical_ai_platform.db import get_engine, get_session
 
 
 def get_app_settings() -> Settings:
@@ -24,7 +24,7 @@ def get_app_settings() -> Settings:
 SettingsDep = Annotated[Settings, Depends(get_app_settings)]
 AsyncSessionDep = Annotated[AsyncSession, Depends(get_session)]
 AsyncEngineDep = Annotated[AsyncEngine, Depends(get_engine)]
-RedisDep = Annotated[Redis, Depends(get_redis)]
+RedisDep = Annotated[RedisClient, Depends(get_redis)]
 
 
 async def get_request_id(
@@ -39,7 +39,7 @@ RequestIdDep = Annotated[str, Depends(get_request_id)]
 
 
 def get_agent_container(request: Request) -> AgentContainer:
-    container = getattr(request.app.state, "agent_container", None)
+    container: AgentContainer | None = getattr(request.app.state, "agent_container", None)
     if container is None:
         raise RuntimeError("AgentContainer has not been initialized.")
     return container
@@ -56,7 +56,9 @@ def get_workflow_orchestrator(container: AgentContainerDep) -> AgentWorkflowOrch
     return container.orchestrator
 
 
-SafetyAwareRunnerDep = Annotated[SafetyAwareClinicalWorkflowRunner, Depends(get_safety_aware_runner)]
+SafetyAwareRunnerDep = Annotated[
+    SafetyAwareClinicalWorkflowRunner, Depends(get_safety_aware_runner)
+]
 WorkflowOrchestratorDep = Annotated[AgentWorkflowOrchestrator, Depends(get_workflow_orchestrator)]
 
 

@@ -137,7 +137,9 @@ The reranker interface is already present:
 
 ```python
 class Reranker(Protocol):
-    async def rerank(self, *, query: str, results: list[RetrievalResult], limit: int) -> list[RetrievalResult]: ...
+    async def rerank(
+        self, *, query: str, results: list[RetrievalResult], limit: int
+    ) -> list[RetrievalResult]: ...
 ```
 
 This can support cross-encoders, hosted rerankers, LLM-based evidence adjudication, or hybrid

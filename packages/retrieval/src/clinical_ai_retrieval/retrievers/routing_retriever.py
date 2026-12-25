@@ -2,8 +2,7 @@ from __future__ import annotations
 
 from clinical_ai_retrieval.context import RetrievalContext
 from clinical_ai_retrieval.retrievers.local_corpus_retriever import LocalCorpusRetriever
-from clinical_ai_retrieval.retrievers.qdrant_retriever import QdrantRetriever
-from clinical_ai_retrieval.retrievers.types import RetrieverOutput
+from clinical_ai_retrieval.retrievers.types import Retriever, RetrieverOutput
 
 
 class RoutingRetriever:
@@ -13,13 +12,13 @@ class RoutingRetriever:
         self,
         *,
         local: LocalCorpusRetriever,
-        qdrant: QdrantRetriever | None = None,
+        qdrant: Retriever | None = None,
     ) -> None:
         self._local = local
         self._qdrant = qdrant
 
     @property
-    def qdrant_retriever(self) -> QdrantRetriever | None:
+    def qdrant_retriever(self) -> Retriever | None:
         return self._qdrant
 
     async def retrieve_candidates(self, context: RetrievalContext) -> RetrieverOutput:

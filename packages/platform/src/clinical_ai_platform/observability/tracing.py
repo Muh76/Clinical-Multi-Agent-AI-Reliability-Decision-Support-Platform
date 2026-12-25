@@ -1,4 +1,4 @@
-from collections.abc import Mapping
+from collections.abc import Iterator, Mapping
 from contextlib import contextmanager
 from typing import Any
 from uuid import uuid4
@@ -61,7 +61,7 @@ def agent_trace_context(
     agent_name: str,
     workflow_id: str | None = None,
     safety_case_id: str | None = None,
-):
+) -> Iterator[None]:
     bind_values: dict[str, Any] = {
         "agent_run_id": agent_run_id,
         "agent_name": agent_name,

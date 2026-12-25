@@ -4,10 +4,10 @@ from datetime import UTC, datetime
 from time import perf_counter
 from typing import Any, Protocol
 
-from clinical_ai_agents.contracts import AgentInput, AgentOutput, AgentRole, ClinicalAgent
 from clinical_ai_platform.observability import bind_execution_context, get_logger
 from pydantic import BaseModel, ConfigDict, Field
 
+from clinical_ai_agents.contracts import AgentInput, AgentOutput, AgentRole, ClinicalAgent
 
 logger = get_logger(__name__)
 
@@ -348,11 +348,9 @@ def langfuse_trace_payload(trace: WorkflowTraceGraph) -> dict[str, Any]:
 def node_trace_metadata(node_result: Any) -> dict[str, Any]:
     if node_result.output is None or node_result.role != AgentRole.EVIDENCE_RETRIEVAL:
         return {}
-    retrieval_metadata = (
-        node_result.output.structured_payload.get("evidence_package", {}).get(
-            "retrieval_metadata",
-            {},
-        )
+    retrieval_metadata = node_result.output.structured_payload.get("evidence_package", {}).get(
+        "retrieval_metadata",
+        {},
     )
     if not isinstance(retrieval_metadata, dict):
         return {}
@@ -377,11 +375,9 @@ def workflow_retrieval_traces(workflow_output: Any) -> list[dict[str, Any]]:
     for result in workflow_output.node_results:
         if result.output is None or result.role != AgentRole.EVIDENCE_RETRIEVAL:
             continue
-        retrieval_metadata = (
-            result.output.structured_payload.get("evidence_package", {}).get(
-                "retrieval_metadata",
-                {},
-            )
+        retrieval_metadata = result.output.structured_payload.get("evidence_package", {}).get(
+            "retrieval_metadata",
+            {},
         )
         if not isinstance(retrieval_metadata, dict):
             continue

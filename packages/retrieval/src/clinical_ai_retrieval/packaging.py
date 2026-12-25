@@ -92,12 +92,14 @@ def reliability_notes(results: list[RetrievalResult]) -> list[str]:
         return ["No evidence chunks were retrieved for this query."]
     if all(result.metadata.source_type.value == "synthetic_protocol" for result in results):
         notes.append(
-            "Only synthetic protocol evidence was retrieved; avoid treating it as clinical authority."
+            "Only synthetic protocol evidence was retrieved; "
+            "avoid treating it as clinical authority."
         )
     if any(result.confidence_score < 0.35 for result in results):
         notes.append("Some retrieved chunks have low confidence and should be reviewed before use.")
     if len({result.metadata.source_type for result in results}) > 1:
         notes.append(
-            "Evidence package includes multiple source types; downstream answers should cite source class."
+            "Evidence package includes multiple source types; "
+            "downstream answers should cite source class."
         )
     return notes

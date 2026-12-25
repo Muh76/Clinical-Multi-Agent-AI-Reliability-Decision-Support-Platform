@@ -4,6 +4,10 @@ from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
 import structlog
+from clinical_ai_platform.cache import close_redis, init_redis
+from clinical_ai_platform.core.config import get_settings
+from clinical_ai_platform.db import close_database, init_database
+from clinical_ai_platform.observability.logging import configure_logging
 from fastapi import FastAPI
 
 from clinical_ai_api.core.agent_container import (
@@ -11,10 +15,6 @@ from clinical_ai_api.core.agent_container import (
     close_agent_container,
     warmup_agent_container,
 )
-from clinical_ai_platform.cache import close_redis, init_redis
-from clinical_ai_platform.core.config import get_settings
-from clinical_ai_platform.db import close_database, init_database
-from clinical_ai_platform.observability.logging import configure_logging
 
 
 @asynccontextmanager

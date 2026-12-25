@@ -18,19 +18,6 @@ from clinical_ai_safety.approval import (
     approval_output,
     create_approval_workflow,
 )
-from clinical_ai_safety.hallucination import (
-    ClaimGroundingResult,
-    ClaimSupportStatus,
-    ClaimToValidate,
-    EscalationRecommendation,
-    EvidenceReference,
-    HallucinationDetectionEngine,
-    HallucinationDetectionRequest,
-    HallucinationReport,
-    HallucinationRiskBand,
-    evaluate_hallucination_risk,
-    severity_from_report,
-)
 from clinical_ai_safety.escalation import (
     EscalationDecision,
     EscalationEvent,
@@ -45,6 +32,19 @@ from clinical_ai_safety.escalation import (
     WorkflowInterruptionAction,
     WorkflowInterruptionDecision,
     evaluate_escalation,
+)
+from clinical_ai_safety.hallucination import (
+    ClaimGroundingResult,
+    ClaimSupportStatus,
+    ClaimToValidate,
+    EscalationRecommendation,
+    EvidenceReference,
+    HallucinationDetectionEngine,
+    HallucinationDetectionRequest,
+    HallucinationReport,
+    HallucinationRiskBand,
+    evaluate_hallucination_risk,
+    severity_from_report,
 )
 from clinical_ai_safety.uncertainty import (
     ModalityCompletenessInput,
@@ -133,4 +133,3 @@ __all__ = [
     "evaluate_hallucination_risk",
     "severity_from_report",
 ]
-

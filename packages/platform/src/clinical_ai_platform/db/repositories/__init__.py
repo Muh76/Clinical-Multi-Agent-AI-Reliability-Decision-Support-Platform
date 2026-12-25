@@ -180,6 +180,4 @@ def _case_summary(patient_context_metadata: dict[str, object]) -> str:
     vitals = patient_context_metadata.get("vitals_count", 0)
     labs = patient_context_metadata.get("labs_count", 0)
     medications = patient_context_metadata.get("medications_count", 0)
-    return (
-        f"Reliability case with vitals={vitals}, labs={labs}, medications={medications}"
-    )
+    return f"Reliability case with vitals={vitals}, labs={labs}, medications={medications}"

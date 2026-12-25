@@ -4,14 +4,9 @@ from datetime import UTC, datetime
 from typing import Any
 from uuid import uuid4
 
-from clinical_ai_agents.observability import (
-    MetricsSink,
-    WorkflowTraceGraph,
-    record_workflow_observability,
-)
-from clinical_ai_agents.orchestration import AgentWorkflowOrchestrator, WorkflowExecutionOutput
+from clinical_ai_platform.observability import get_logger
+from clinical_ai_shared.explainability import ConfidenceBand as SharedConfidenceBand
 from clinical_ai_shared.explainability import (
-    ConfidenceBand as SharedConfidenceBand,
     ConfidenceRepresentation,
     ContributionDirection,
     EvidenceAttribution,
@@ -24,9 +19,14 @@ from clinical_ai_shared.explainability import (
     attach_formatted_citations,
     redacted_observability_payload,
 )
-from clinical_ai_platform.observability import get_logger
 from pydantic import BaseModel, ConfigDict, Field
 
+from clinical_ai_agents.observability import (
+    MetricsSink,
+    WorkflowTraceGraph,
+    record_workflow_observability,
+)
+from clinical_ai_agents.orchestration import AgentWorkflowOrchestrator, WorkflowExecutionOutput
 
 logger = get_logger(__name__)
 
@@ -165,8 +165,7 @@ def build_final_output(
         structured_patient_context=patient_payload.get("structured_patient_context", {}),
         retrieved_evidence=evidence_package.get("evidence", []),
         citations=[
-            citation.model_dump(mode="json")
-            for citation in formatted_explainability.citations
+            citation.model_dump(mode="json") for citation in formatted_explainability.citations
         ],
         confidence_scores=confidence_scores(workflow_output),
         risk_analysis=risk_analysis,
@@ -281,9 +280,7 @@ def evidence_attributions(evidence_package: dict[str, Any]) -> list[EvidenceAttr
                 relevance_score=item.get("score"),
                 source_reliability_score=item.get("source_reliability_score"),
                 attribution_text=str(
-                    citation.get("attribution_text")
-                    or item.get("citation_id")
-                    or citation_id
+                    citation.get("attribution_text") or item.get("citation_id") or citation_id
                 ),
             )
         )
@@ -347,9 +344,7 @@ def reasoning_metadata(
             method="structured_agent_orchestration",
             input_refs=[workflow_output.case_id],
             limitations=(
-                []
-                if workflow_output.status.value == "completed"
-                else ["Workflow incomplete."]
+                [] if workflow_output.status.value == "completed" else ["Workflow incomplete."]
             ),
         ),
         ReasoningMetadata(

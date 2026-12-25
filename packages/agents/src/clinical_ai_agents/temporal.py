@@ -13,15 +13,15 @@ def summarize_timeline(events: list[TimelineEvent]) -> dict[str, Any]:
             event.sequence_index,
         ),
     )
-    first_event = next((event for event in ordered_events if event.occurred_at), None)
-    last_event = next((event for event in reversed(ordered_events) if event.occurred_at), None)
+    first_time = next((e.occurred_at for e in ordered_events if e.occurred_at), None)
+    last_time = next((e.occurred_at for e in reversed(ordered_events) if e.occurred_at), None)
     events_without_time = sum(1 for event in events if event.occurred_at is None)
     return {
         "event_count": len(events),
         "events_with_time": len(events) - events_without_time,
         "events_without_time": events_without_time,
-        "first_event_at": first_event.occurred_at.isoformat() if first_event else None,
-        "last_event_at": last_event.occurred_at.isoformat() if last_event else None,
+        "first_event_at": first_time.isoformat() if first_time else None,
+        "last_event_at": last_time.isoformat() if last_time else None,
         "modality_event_counts": modality_event_counts(events),
         "temporal_completeness": temporal_completeness(events),
     }

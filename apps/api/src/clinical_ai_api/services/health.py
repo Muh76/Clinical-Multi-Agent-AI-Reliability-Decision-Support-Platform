@@ -3,19 +3,24 @@ from collections.abc import Awaitable, Callable
 from datetime import UTC, datetime
 from time import perf_counter
 
-from redis.asyncio import Redis
+from clinical_ai_platform.cache.redis import RedisClient
+from clinical_ai_platform.core.config import Settings
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncEngine
 
 from clinical_ai_api.schemas.base import ResponseMeta
-from clinical_ai_api.schemas.health import DependencyHealth, DependencyStatus, HealthResponse, HealthStatus
-from clinical_ai_platform.core.config import Settings
+from clinical_ai_api.schemas.health import (
+    DependencyHealth,
+    DependencyStatus,
+    HealthResponse,
+    HealthStatus,
+)
 
 CHECK_TIMEOUT_SECONDS = 2.0
 
 
 class HealthService:
-    def __init__(self, *, settings: Settings, engine: AsyncEngine, redis: Redis) -> None:
+    def __init__(self, *, settings: Settings, engine: AsyncEngine, redis: RedisClient) -> None:
         self._settings = settings
         self._engine = engine
         self._redis = redis

@@ -2,9 +2,10 @@ from __future__ import annotations
 
 from uuid import NAMESPACE_URL, uuid5
 
-from pydantic import SecretStr
+from pydantic import BaseModel, SecretStr
 from qdrant_client import AsyncQdrantClient
 from qdrant_client.http import models
+from qdrant_client.http.exceptions import UnexpectedResponse
 
 from clinical_ai_retrieval.schemas import (
     EvidenceChunk,
@@ -13,6 +14,10 @@ from clinical_ai_retrieval.schemas import (
     RetrievalResult,
     VectorRecord,
 )
+
+
+class _LegacySearchResponse(BaseModel):
+    result: list[models.ScoredPoint]
 
 
 class QdrantVectorStore:
@@ -72,15 +77,51 @@ class QdrantVectorStore:
         with_payload: bool = True,
         with_vectors: bool = False,
     ) -> list[RetrievalResult]:
-        results = await self._client.search(
-            collection_name=self.collection_name,
-            query_vector=query_vector,
-            query_filter=build_qdrant_filter(filters),
-            limit=limit,
-            score_threshold=score_threshold,
-            with_payload=with_payload,
-            with_vectors=with_vectors,
-        )
+        query_filter = build_qdrant_filter(filters)
+        legacy_search = getattr(self._client, "search", None)
+        if legacy_search is not None:
+            results = await legacy_search(
+                collection_name=self.collection_name,
+                query_vector=query_vector,
+                query_filter=query_filter,
+                limit=limit,
+                score_threshold=score_threshold,
+                with_payload=with_payload,
+                with_vectors=with_vectors,
+            )
+        else:
+            try:
+                response = await self._client.query_points(
+                    collection_name=self.collection_name,
+                    query=query_vector,
+                    query_filter=query_filter,
+                    limit=limit,
+                    score_threshold=score_threshold,
+                    with_payload=with_payload,
+                    with_vectors=with_vectors,
+                )
+                results = response.points
+            except UnexpectedResponse as exc:
+                # Compose pins Qdrant 1.9, which predates the query endpoint.
+                if exc.status_code != 404:
+                    raise
+                legacy = await self._client.http.client.request(
+                    type_=_LegacySearchResponse,
+                    method="POST",
+                    url="/collections/{collection_name}/points/search",
+                    path_params={"collection_name": self.collection_name},
+                    json={
+                        "vector": query_vector,
+                        "limit": limit,
+                        "with_payload": with_payload,
+                        "with_vector": with_vectors,
+                        "filter": query_filter.model_dump(exclude_none=True)
+                        if query_filter
+                        else None,
+                        "score_threshold": score_threshold,
+                    },
+                )
+                results = legacy.result
         return [scored_point_to_result(point) for point in results]
 
     async def close(self) -> None:

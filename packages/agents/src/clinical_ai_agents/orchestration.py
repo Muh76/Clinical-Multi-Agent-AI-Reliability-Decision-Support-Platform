@@ -6,6 +6,11 @@ from time import perf_counter
 from typing import Any
 from uuid import uuid4
 
+from clinical_ai_platform.observability import bind_execution_context, get_logger
+from clinical_ai_retrieval.factory import build_local_retrieval_service
+from clinical_ai_retrieval.retrieval_service import RetrievalService
+from pydantic import BaseModel, ConfigDict, Field
+
 from clinical_ai_agents.contracts import (
     AgentInput,
     AgentOutput,
@@ -13,16 +18,12 @@ from clinical_ai_agents.contracts import (
     AgentRunStatus,
     AgentTraceContext,
     ClinicalAgent,
+    ConfidenceBand,
     ConfidenceScore,
 )
 from clinical_ai_agents.evidence_retrieval import EvidenceRetrievalAgent
 from clinical_ai_agents.patient_context import PatientContextAgent
 from clinical_ai_agents.risk_analysis import RiskAnalysisAgent
-from clinical_ai_platform.observability import bind_execution_context, get_logger
-from clinical_ai_retrieval.factory import build_local_retrieval_service
-from clinical_ai_retrieval.retrieval_service import RetrievalService
-from pydantic import BaseModel, ConfigDict, Field
-
 
 logger = get_logger(__name__)
 
@@ -335,7 +336,7 @@ def patient_evidence_risk_graph() -> WorkflowGraph:
 
 
 def node_payload(node: WorkflowNode, shared_state: dict[str, Any]) -> dict[str, Any]:
-    root_input = shared_state["input"]
+    root_input: dict[str, Any] = shared_state["input"]
     if node.role == AgentRole.PATIENT_CONTEXT:
         return {
             "patient_context": root_input.get("patient_context", root_input),
@@ -371,11 +372,7 @@ def update_shared_state(
     output: AgentOutput,
     shared_state: dict[str, Any],
 ) -> None:
-    if node_id == "patient_context":
-        shared_state[node_id] = output.structured_payload
-    elif node_id == "evidence_retrieval":
-        shared_state[node_id] = output.structured_payload
-    elif node_id == "risk_analysis":
+    if node_id in {"patient_context", "evidence_retrieval", "risk_analysis"}:
         shared_state[node_id] = output.structured_payload
     else:
         shared_state[node_id] = output.model_dump(mode="json")
@@ -386,9 +383,7 @@ def dependencies_completed(
     results: list[WorkflowNodeResult],
 ) -> bool:
     completed = {
-        result.node_id
-        for result in results
-        if result.status == WorkflowNodeStatus.COMPLETED
+        result.node_id for result in results if result.status == WorkflowNodeStatus.COMPLETED
     }
     return all(dependency in completed for dependency in node.depends_on)
 
@@ -422,9 +417,7 @@ def workflow_status(results: list[WorkflowNodeResult]) -> WorkflowStatus:
 
 def aggregate_confidence(results: list[WorkflowNodeResult]) -> ConfidenceScore:
     confidence_scores = [
-        result.output.confidence.score
-        for result in results
-        if result.output is not None
+        result.output.confidence.score for result in results if result.output is not None
     ]
     if not confidence_scores:
         return ConfidenceScore(score=0.0)
@@ -464,9 +457,7 @@ def last_agent_run_id(results: list[WorkflowNodeResult]) -> str | None:
     return None
 
 
-def confidence_band(score: float):
-    from clinical_ai_agents.contracts import ConfidenceBand
-
+def confidence_band(score: float) -> ConfidenceBand:
     if score >= 0.85:
         return ConfidenceBand.HIGH
     if score >= 0.65:

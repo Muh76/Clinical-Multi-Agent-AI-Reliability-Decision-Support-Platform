@@ -188,6 +188,14 @@ make migrate
 make revision message="add clinical evidence tables"
 ```
 
+## Continuous integration
+
+[CI](.github/workflows/ci.yml) runs on pull requests, pushes to `main` and manual
+dispatches. The **Python quality** job checks Ruff lint and formatting, strict mypy
+and the configured pytest suite. The run summary shows API and platform coverage.
+Download `coverage.xml` from the `coverage` artifact for seven days after a run.
+See [ADR-003](doc.md#adr-003--run-quality-checks-in-one-windows-job) for scope and trade-offs.
+
 ## Synthetic Development Data
 
 Generate fictional clinical-looking data for local development:

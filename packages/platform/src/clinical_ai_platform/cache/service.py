@@ -1,7 +1,7 @@
 import json
 from typing import Any
 
-from redis.asyncio import Redis
+from clinical_ai_platform.cache.redis import RedisClient
 
 
 class CacheService:
@@ -11,7 +11,7 @@ class CacheService:
     limiting, and workflow state should build on separate focused services.
     """
 
-    def __init__(self, *, redis: Redis, key_prefix: str) -> None:
+    def __init__(self, *, redis: RedisClient, key_prefix: str) -> None:
         self._redis = redis
         self._key_prefix = key_prefix.rstrip(":")
 

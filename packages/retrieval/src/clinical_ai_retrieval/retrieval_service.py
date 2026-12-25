@@ -17,9 +17,10 @@ from clinical_ai_retrieval.observability import (
     new_retrieval_run_id,
 )
 from clinical_ai_retrieval.packaging import package_evidence
+from clinical_ai_retrieval.qdrant import QdrantVectorStore
+from clinical_ai_retrieval.rerankers import Reranker
 from clinical_ai_retrieval.retrievers.routing_retriever import RoutingRetriever
 from clinical_ai_retrieval.retrievers.types import RetrieverOutput
-from clinical_ai_retrieval.rerankers import Reranker
 from clinical_ai_retrieval.schemas import EvidencePackage, RetrievalQuery, RetrievalResult
 from clinical_ai_retrieval.scoring import attach_reliability_scores
 
@@ -43,7 +44,7 @@ class RetrievalService:
         self.last_failure: RetrievalFailureEvent | None = None
 
     @property
-    def vector_store(self):
+    def vector_store(self) -> QdrantVectorStore | None:
         if isinstance(self._retriever, RoutingRetriever):
             qdrant = self._retriever.qdrant_retriever
             if qdrant is not None:
@@ -52,16 +53,12 @@ class RetrievalService:
 
     @property
     def embedding_model_name(self) -> str | None:
-        if isinstance(self._retriever, RoutingRetriever):
-            qdrant = self._retriever.qdrant_retriever
-            if qdrant is not None:
-                provider = getattr(qdrant, "_embedding_provider", None)
-                if provider is not None:
-                    return provider.model_name
-        provider = getattr(self._retriever, "_embedding_provider", None)
-        if provider is not None:
-            return provider.model_name
-        return None
+        retriever = self._retriever
+        if isinstance(retriever, RoutingRetriever) and retriever.qdrant_retriever is not None:
+            retriever = retriever.qdrant_retriever
+        provider = getattr(retriever, "_embedding_provider", None)
+        name = getattr(provider, "model_name", None)
+        return name if isinstance(name, str) else None
 
     async def retrieve_evidence(self, context: RetrievalContext) -> EvidencePackage:
         started_at = datetime.now(UTC)
@@ -176,9 +173,7 @@ class RetrievalService:
         reranked: bool,
     ) -> RetrievalTrace:
         query = context.query
-        source_types = sorted(
-            {item.metadata.source_type.value for item in package.evidence}
-        )
+        source_types = sorted({item.metadata.source_type.value for item in package.evidence})
         return RetrievalTrace(
             trace_id=context.workflow_trace_id or retrieval_run_id,
             retrieval_run_id=retrieval_run_id,

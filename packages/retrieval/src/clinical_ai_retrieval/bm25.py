@@ -7,7 +7,6 @@ from collections import Counter
 from clinical_ai_retrieval.schemas import EvidenceDocument, MetadataFilter, RetrievalResult
 from clinical_ai_retrieval.scoring import attach_reliability_scores
 
-
 TOKEN_PATTERN = re.compile(r"[A-Za-z0-9][A-Za-z0-9_\-]*")
 
 
@@ -33,8 +32,8 @@ class BM25Retriever:
             self._document_lengths.append(len(terms))
             self._document_frequency.update(term_frequency.keys())
         if self._document_lengths:
-            self._average_document_length = (
-                sum(self._document_lengths) / len(self._document_lengths)
+            self._average_document_length = sum(self._document_lengths) / len(
+                self._document_lengths
             )
 
     async def retrieve(
@@ -111,16 +110,11 @@ def metadata_matches(document: EvidenceDocument, filters: MetadataFilter) -> boo
         filter_value = getattr(filters, field_name)
         if filter_value is not None and getattr(metadata, field_name) != filter_value:
             return False
-    if filters.publication_year_min is not None:
-        if (
-            metadata.publication_year is None
-            or metadata.publication_year < filters.publication_year_min
-        ):
-            return False
-    if filters.publication_year_max is not None:
-        if (
-            metadata.publication_year is None
-            or metadata.publication_year > filters.publication_year_max
-        ):
-            return False
-    return True
+    year = metadata.publication_year
+    if filters.publication_year_min is not None and (
+        year is None or year < filters.publication_year_min
+    ):
+        return False
+    return filters.publication_year_max is None or (
+        year is not None and year <= filters.publication_year_max
+    )

@@ -4,6 +4,7 @@ from datetime import datetime, timedelta
 from typing import Any
 
 from clinical_ai_agents import SafetyAwareWorkflowOutput, SafetyAwareWorkflowRequest
+
 from clinical_ai_api.core.agent_container import (
     ORCHESTRATED_AGENT_EXECUTION_ORDER,
     SAFETY_AWARE_WORKFLOW_EXECUTION_ORDER,
@@ -16,8 +17,8 @@ from clinical_ai_api.schemas.workflows import (
     EvidenceCitationResponse,
     GroundedEvidenceWorkflowRequest,
     GroundedEvidenceWorkflowResponse,
-    RetrievedEvidenceResponse,
     RetrievalMetadataResponse,
+    RetrievedEvidenceResponse,
     SafetyAwareStatus,
     SafetyCriticIntegrationPoint,
     SafetyMetadataResponse,
@@ -71,7 +72,9 @@ def from_safety_aware_output(
     if not isinstance(validation_findings, list):
         validation_findings = []
 
-    evidence = [_map_evidence_item(item) for item in base.retrieved_evidence if isinstance(item, dict)]
+    evidence = [
+        _map_evidence_item(item) for item in base.retrieved_evidence if isinstance(item, dict)
+    ]
     citations = [_map_citation_item(item) for item in base.citations if isinstance(item, dict)]
     confidence_score = _workflow_confidence(base.confidence_scores)
     safety_review_recommended = bool(
@@ -121,7 +124,9 @@ def from_safety_aware_output(
         escalation_indicators=_map_escalation_indicators(output),
         approval_requirements=_map_approval_requirements(output),
         workflow_trace_ids=_map_workflow_trace_ids(output),
-        failure_recovery=output.failure_recovery if isinstance(output.failure_recovery, dict) else {},
+        failure_recovery=output.failure_recovery
+        if isinstance(output.failure_recovery, dict)
+        else {},
         generated_at=output.generated_at,
     )
 
@@ -162,9 +167,13 @@ def _map_confidence_scores(output: SafetyAwareWorkflowOutput) -> ConfidenceScore
                 )
     return ConfidenceScoresResponse(
         workflow=_workflow_confidence(base_scores),
-        workflow_band=str(base_scores.get("workflow_band")) if base_scores.get("workflow_band") else None,
+        workflow_band=str(base_scores.get("workflow_band"))
+        if base_scores.get("workflow_band")
+        else None,
         agents=agents,
-        hallucination_grounding=_optional_float(output.hallucination_risk.get("grounding_confidence")),
+        hallucination_grounding=_optional_float(
+            output.hallucination_risk.get("grounding_confidence")
+        ),
         verification=_optional_float(output.evidence_verification.get("verification_confidence")),
         uncertainty=_optional_float(output.uncertainty.get("uncertainty_score")),
     )
@@ -172,8 +181,12 @@ def _map_confidence_scores(output: SafetyAwareWorkflowOutput) -> ConfidenceScore
 
 def _map_safety_metadata(output: SafetyAwareWorkflowOutput) -> SafetyMetadataResponse:
     return SafetyMetadataResponse(
-        hallucination_detection=output.hallucination_risk if isinstance(output.hallucination_risk, dict) else {},
-        evidence_verification=output.evidence_verification if isinstance(output.evidence_verification, dict) else {},
+        hallucination_detection=output.hallucination_risk
+        if isinstance(output.hallucination_risk, dict)
+        else {},
+        evidence_verification=output.evidence_verification
+        if isinstance(output.evidence_verification, dict)
+        else {},
         uncertainty_scoring=output.uncertainty if isinstance(output.uncertainty, dict) else {},
         escalation=output.escalation if isinstance(output.escalation, dict) else {},
         human_approval=output.approval if isinstance(output.approval, dict) else {},
@@ -202,7 +215,9 @@ def _map_workflow_trace_ids(output: SafetyAwareWorkflowOutput) -> WorkflowTraceI
     )
 
 
-def _map_escalation_indicators(output: SafetyAwareWorkflowOutput) -> list[EscalationIndicatorResponse]:
+def _map_escalation_indicators(
+    output: SafetyAwareWorkflowOutput,
+) -> list[EscalationIndicatorResponse]:
     indicators: list[EscalationIndicatorResponse] = []
     seen: set[str] = set()
 
@@ -348,7 +363,9 @@ def _build_workflow_trace(
 ) -> WorkflowTrace:
     completed_at = output.generated_at
     trace_graph = output.base_workflow.workflow_trace
-    duration_ms = float(trace_graph.get("duration_ms", 0.0)) if isinstance(trace_graph, dict) else 0.0
+    duration_ms = (
+        float(trace_graph.get("duration_ms", 0.0)) if isinstance(trace_graph, dict) else 0.0
+    )
     started_at = completed_at - timedelta(milliseconds=duration_ms)
     steps = _trace_steps_from_output(output, started_at=started_at, completed_at=completed_at)
     return WorkflowTrace(
@@ -428,8 +445,7 @@ def _trace_steps_from_output(
                 metadata={
                     "source": "SafetyAwareClinicalWorkflowRunner",
                     "status": _safety_step_status(step_name, output, payload),
-                    "recommended_action": payload.get("recommended_action")
-                    or payload.get("state"),
+                    "recommended_action": payload.get("recommended_action") or payload.get("state"),
                 },
             )
         )
@@ -437,11 +453,15 @@ def _trace_steps_from_output(
     return steps
 
 
-def _safety_step_status(step_name: str, output: SafetyAwareWorkflowOutput, payload: dict[str, Any]) -> str:
+def _safety_step_status(
+    step_name: str, output: SafetyAwareWorkflowOutput, payload: dict[str, Any]
+) -> str:
     if step_name == "human_approval_evaluation":
         return str(payload.get("state") or output.approval_requirements.get("state") or "evaluated")
     if step_name == "escalation_logic":
-        return str(payload.get("recommended_action") or output.safety_critic.get("status") or "evaluated")
+        return str(
+            payload.get("recommended_action") or output.safety_critic.get("status") or "evaluated"
+        )
     return str(output.safety_critic.get("status") or payload.get("status") or "evaluated")
 
 
@@ -449,7 +469,9 @@ def _safety_critic_integration_points(
     output: SafetyAwareWorkflowOutput,
 ) -> list[SafetyCriticIntegrationPoint]:
     safety_status = str(output.safety_critic.get("status", "unknown"))
-    integration_status = "available" if safety_status in {"passed", "requires_review", "blocked"} else "planned"
+    integration_status = (
+        "available" if safety_status in {"passed", "requires_review", "blocked"} else "planned"
+    )
     return [
         SafetyCriticIntegrationPoint(
             name="citation_allow_list",

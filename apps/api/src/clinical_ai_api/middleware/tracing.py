@@ -1,8 +1,6 @@
 from time import perf_counter
 from typing import Any
 
-from starlette.types import ASGIApp, Message, Receive, Scope, Send
-
 from clinical_ai_platform.observability import (
     CORRELATION_ID_HEADER,
     REQUEST_ID_HEADER,
@@ -12,6 +10,7 @@ from clinical_ai_platform.observability import (
     resolve_correlation_id,
     resolve_request_id,
 )
+from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 
 class RequestTracingMiddleware:

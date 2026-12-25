@@ -95,7 +95,9 @@ async def test_evidence_retrieval_agent_delegates_to_retrieval_service() -> None
     assert context.query.query == "creatinine vancomycin renal dosing"
     assert output.status == AgentRunStatus.COMPLETED
     assert output.explainability["retrieval_backend"] == "qdrant"
-    assert output.structured_payload["evidence_package"]["evidence"][0]["source_id"] == "renal-dosing"
+    assert (
+        output.structured_payload["evidence_package"]["evidence"][0]["source_id"] == "renal-dosing"
+    )
 
 
 @pytest.mark.asyncio

@@ -2,16 +2,6 @@ from datetime import UTC, datetime
 from time import perf_counter
 from typing import Any
 
-from clinical_ai_agents.contracts import (
-    AgentFinding,
-    AgentInput,
-    AgentOutput,
-    AgentRole,
-    AgentRunStatus,
-    ConfidenceBand,
-    ConfidenceScore,
-)
-from clinical_ai_agents.temporal import summarize_timeline
 from clinical_ai_multimodal.patient_context import PatientContextProcessor
 from clinical_ai_multimodal.patient_context.schemas import (
     ModalityContext,
@@ -24,6 +14,16 @@ from clinical_ai_multimodal.patient_context.schemas import (
 from clinical_ai_platform.observability import get_logger
 from pydantic import BaseModel, ConfigDict, Field
 
+from clinical_ai_agents.contracts import (
+    AgentFinding,
+    AgentInput,
+    AgentOutput,
+    AgentRole,
+    AgentRunStatus,
+    ConfidenceBand,
+    ConfidenceScore,
+)
+from clinical_ai_agents.temporal import summarize_timeline
 
 logger = get_logger(__name__)
 
@@ -174,8 +174,7 @@ def build_patient_representation(
         safety_profile=structured_context.unified.safety_profile,
         modality_fusion_inputs=modality_fusion_inputs(structured_context),
         validation_findings=[
-            finding.model_dump(mode="json")
-            for finding in structured_context.validation_findings
+            finding.model_dump(mode="json") for finding in structured_context.validation_findings
         ],
     )
 
@@ -198,9 +197,7 @@ def missingness_summary(
         for modality, context in modality_contexts.items()
     }
     absent_modalities = [
-        modality.value
-        for modality, context in modality_contexts.items()
-        if not context.present
+        modality.value for modality, context in modality_contexts.items() if not context.present
     ]
     return {
         "missing_field_count": sum(missing_by_modality.values()),
@@ -217,13 +214,10 @@ def modality_fusion_inputs(
         "context_id": structured_context.context_id,
         "patient_id": structured_context.patient_id,
         "available_modalities": sorted(
-            modality.value
-            for modality, context in modality_contexts.items()
-            if context.present
+            modality.value for modality, context in modality_contexts.items() if context.present
         ),
         "record_counts": {
-            modality.value: context.record_count
-            for modality, context in modality_contexts.items()
+            modality.value: context.record_count for modality, context in modality_contexts.items()
         },
         "timeline_event_count": len(structured_context.unified.timeline),
         "retrieval_terms": structured_context.unified.retrieval_profile.get("query_terms", []),
@@ -329,8 +323,7 @@ def confidence_rationale(score: float, findings: list[ValidationFinding]) -> str
     if score >= 0.65:
         return "Patient context is usable, with some missingness or provenance limitations."
     return (
-        "Patient context is incomplete or weakly timestamped; downstream agents should be "
-        "cautious."
+        "Patient context is incomplete or weakly timestamped; downstream agents should be cautious."
     )
 
 
@@ -349,9 +342,7 @@ def agent_findings(findings: list[ValidationFinding]) -> list[AgentFinding]:
 
 def patient_summary(representation: PatientContextAgentRepresentation) -> str:
     available = [
-        summary.modality
-        for summary in representation.modality_summaries
-        if summary.present
+        summary.modality for summary in representation.modality_summaries if summary.present
     ]
     absent = representation.missingness_summary.get("absent_modalities", [])
     return (

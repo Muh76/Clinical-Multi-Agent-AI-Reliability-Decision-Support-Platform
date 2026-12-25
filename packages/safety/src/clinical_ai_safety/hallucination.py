@@ -181,8 +181,7 @@ def evaluate_claim(
             support_score=0.0,
             missing_citation=True,
             explanation=(
-                "Claim has no citation IDs and cannot be verified against "
-                "retrieved evidence."
+                "Claim has no citation IDs and cannot be verified against retrieved evidence."
             ),
         )
 
@@ -211,14 +210,12 @@ def evaluate_claim(
             status=ClaimSupportStatus.UNSUPPORTED,
             support_score=0.0,
             explanation=(
-                "Claim citations are allowed but no matching evidence payload "
-                "was supplied."
+                "Claim citations are allowed but no matching evidence payload was supplied."
             ),
         )
 
     support_score = max(
-        lexical_support_score(claim.text, evidence.text)
-        for evidence in cited_evidence
+        lexical_support_score(claim.text, evidence.text) for evidence in cited_evidence
     )
     contradictory_ids = contradictory_evidence_ids(claim.text, all_evidence)
     status = support_status(support_score, contradictory_ids)
@@ -295,9 +292,7 @@ def calculate_grounding_confidence(
         return 0.0
     support = sum(result.support_score for result in claim_results) / len(claim_results)
     reliability = (
-        sum(item.reliability_score for item in evidence) / len(evidence)
-        if evidence
-        else 0.0
+        sum(item.reliability_score for item in evidence) / len(evidence) if evidence else 0.0
     )
     return clamp01(0.70 * support + 0.30 * reliability)
 
@@ -435,8 +430,23 @@ def severity_from_report(report: HallucinationReport) -> RiskSeverity:
 def clinical_tokens(text: str) -> set[str]:
     normalized = "".join(char.lower() if char.isalnum() else " " for char in text)
     stopwords = {
-        "the", "and", "for", "with", "this", "that", "from", "into", "should",
-        "may", "can", "are", "was", "were", "has", "have", "patient",
+        "the",
+        "and",
+        "for",
+        "with",
+        "this",
+        "that",
+        "from",
+        "into",
+        "should",
+        "may",
+        "can",
+        "are",
+        "was",
+        "were",
+        "has",
+        "have",
+        "patient",
     }
     return {token for token in normalized.split() if len(token) > 2 and token not in stopwords}
 

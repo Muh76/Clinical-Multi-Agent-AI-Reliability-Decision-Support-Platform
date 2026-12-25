@@ -134,9 +134,7 @@ def verify_evidence_support(
     source_trust = [score_source_trust(evidence) for evidence in request.evidence]
     trust_by_evidence_id = {score.evidence_id: score.trust_score for score in source_trust}
 
-    citation_results = [
-        verify_citations(claim, citation_allow_list) for claim in request.claims
-    ]
+    citation_results = [verify_citations(claim, citation_allow_list) for claim in request.claims]
     claim_matches = [
         match_claim_to_evidence(
             claim=claim,
@@ -172,9 +170,7 @@ def verify_evidence_support(
         if match.status in {VerificationStatus.UNSUPPORTED, VerificationStatus.UNTRACEABLE}
     ]
     contradicted_claim_ids = [
-        match.claim_id
-        for match in claim_matches
-        if match.status == VerificationStatus.CONTRADICTED
+        match.claim_id for match in claim_matches if match.status == VerificationStatus.CONTRADICTED
     ]
     escalation = verification_escalation(
         overall_status=overall_status,
@@ -470,9 +466,7 @@ def summarize_coverage(
             citation_traceability_score=1.0,
         )
 
-    evidence_coverage_score = aggregate_values(
-        [match.coverage_score for match in claim_matches]
-    )
+    evidence_coverage_score = aggregate_values([match.coverage_score for match in claim_matches])
     citation_traceability_score = aggregate_values(
         [result.traceability_score for result in citation_results]
     )

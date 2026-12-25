@@ -10,7 +10,6 @@ from pydantic import BaseModel, ConfigDict, Field
 from clinical_ai_safety.escalation import (
     EscalationDecision,
     EscalationEvent,
-    EscalationSeverity,
     HumanReviewRequest,
 )
 

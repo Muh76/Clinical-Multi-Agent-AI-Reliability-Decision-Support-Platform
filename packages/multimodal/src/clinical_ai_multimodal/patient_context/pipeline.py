@@ -82,11 +82,7 @@ def build_modality_contexts(
             modality=modality,
             present=bool(records),
             record_count=len(records),
-            missing_fields=[
-                marker
-                for record in records
-                for marker in record.missing
-            ],
+            missing_fields=[marker for record in records for marker in record.missing],
             quality_findings=grouped_findings[modality],
             normalized_records=[record.model_dump(mode="json") for record in records],
         )

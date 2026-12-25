@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from datetime import UTC, datetime
+from datetime import datetime
 from enum import StrEnum
 from time import perf_counter
 from typing import Any, Protocol
@@ -10,7 +10,6 @@ from clinical_ai_platform.observability import get_logger
 from pydantic import Field
 
 from clinical_ai_retrieval.schemas import RetrievalBackend, RetrievalModel
-
 
 logger = get_logger(__name__)
 

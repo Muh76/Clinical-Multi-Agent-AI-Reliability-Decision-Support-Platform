@@ -6,6 +6,15 @@ from enum import StrEnum
 from time import perf_counter
 from typing import Any
 
+from clinical_ai_multimodal.patient_context.schemas import (
+    LabValue,
+    ModalityRecord,
+    RawPatientContext,
+    VitalSign,
+)
+from clinical_ai_platform.observability import get_logger
+from pydantic import BaseModel, ConfigDict, Field
+
 from clinical_ai_agents.contracts import (
     AgentFinding,
     AgentInput,
@@ -15,17 +24,6 @@ from clinical_ai_agents.contracts import (
     ConfidenceBand,
     ConfidenceScore,
 )
-from clinical_ai_multimodal.patient_context.schemas import (
-    LabValue,
-    MedicationStatement,
-    ModalityRecord,
-    RawPatientContext,
-    ValidationSeverity,
-    VitalSign,
-)
-from clinical_ai_platform.observability import get_logger
-from pydantic import BaseModel, ConfigDict, Field
-
 
 logger = get_logger(__name__)
 
@@ -126,8 +124,7 @@ class RiskAnalysisAgent:
                 AgentRunStatus.REQUIRES_REVIEW
                 if report.risk_level in {RiskLevel.HIGH, RiskLevel.CRITICAL}
                 or any(
-                    indicator.requires_human_review
-                    for indicator in report.escalation_indicators
+                    indicator.requires_human_review for indicator in report.escalation_indicators
                 )
                 else AgentRunStatus.COMPLETED
             )
@@ -219,9 +216,7 @@ def analyze_risk(payload: dict[str, Any]) -> RiskAnalysisReport:
     )
     return RiskAnalysisReport(
         patient_id=(
-            raw_context.patient_id
-            if raw_context
-            else patient_representation.get("patient_id")
+            raw_context.patient_id if raw_context else patient_representation.get("patient_id")
         ),
         context_id=(
             raw_context.context_id
@@ -447,7 +442,7 @@ def contradiction_detection(evidence_items: list[dict[str, Any]]) -> list[Contra
                 code="evidence.recommendation_conflict",
                 level=RiskLevel.HIGH,
                 message="Retrieved evidence contains both recommendation and avoidance language.",
-                evidence_refs=sorted(set([*positive_refs, *negative_refs])),
+                evidence_refs=sorted({*positive_refs, *negative_refs}),
                 explanation=(
                     "Evidence conflict should be reviewed before downstream recommendations."
                 ),
@@ -562,11 +557,7 @@ def aggregate_risk_score(
     contradiction_score = sum(risk_weight(signal.level) for signal in contradiction_signals)
     uncertainty_score = 0.04 * len(uncertainty.get("absent_modalities", []))
     return clamp01(
-        factor_score
-        + trend_score
-        + escalation_score
-        + contradiction_score
-        + uncertainty_score
+        factor_score + trend_score + escalation_score + contradiction_score + uncertainty_score
     )
 
 

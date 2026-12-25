@@ -14,4 +14,3 @@ class RiskSeverity(StrEnum):
     MODERATE = "moderate"
     HIGH = "high"
     CRITICAL = "critical"
-

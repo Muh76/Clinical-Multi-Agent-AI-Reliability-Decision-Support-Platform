@@ -12,4 +12,3 @@ class SafetyAssessmentResponse(BaseModel):
     status: str
     risk_level: str
     requires_human_review: bool
-

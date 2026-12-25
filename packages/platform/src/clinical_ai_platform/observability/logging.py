@@ -77,7 +77,7 @@ def configure_logging(settings: Settings) -> None:
 
 
 def get_logger(name: str | None = None, **bound_values: Any) -> structlog.stdlib.BoundLogger:
-    logger = structlog.get_logger(name)
+    logger = structlog.stdlib.get_logger(name)
     if bound_values:
         return logger.bind(**bound_values)
     return logger

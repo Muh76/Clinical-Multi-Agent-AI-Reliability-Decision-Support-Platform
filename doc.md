@@ -138,6 +138,21 @@ decision and link any record it supersedes.
 - **Consequences** Maintain synthetic contract fixtures. The owner must evaluate
   real-world generalization separately. This decision grants no data access.
 
+### ADR-003 — Run quality checks in one Windows job
+
+- **Date** 2026-12-25
+- **Status** Accepted
+- **Context** The local baseline uses Windows, Python 3.14.4 and uv 0.13.5. Installing
+  the entire workspace brings in the embedding stack even for synthetic tests.
+- **Alternatives considered** Separate jobs for each check or a matrix of Python versions.
+- **Decision and rationale** The [CI workflow](.github/workflows/ci.yml) installs the
+  workspace once. After setup, each check runs even if another fails. A failed check
+  fails the job. Read-only repository access and synthetic tests avoid deployment
+  credentials. Coverage uses the existing API and platform scope with no new threshold.
+- **Consequences** One environment keeps checks comparable but leaves other Python
+  versions and Linux untested. The repository ignores `uv.lock`, so dependency
+  resolution can vary between runs. The XML artifact expires after seven days.
+
 ## Testing and evaluation strategy
 
 Use versioned [synthetic fixtures](docs/samples/synthetic_clinical_dataset/) and

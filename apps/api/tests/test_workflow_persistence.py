@@ -1,13 +1,13 @@
 from __future__ import annotations
 
-from typing import Any
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
-from sqlalchemy.ext.asyncio import AsyncSession
-
+from clinical_ai_agents.safety_aware_workflow import SafetyAwareWorkflowOutput
+from clinical_ai_api.core.errors import AppError
 from clinical_ai_api.services.workflows import EvidenceGroundingWorkflowService
 from clinical_ai_platform.persistence.workflow_persistence import WorkflowPersistenceService
+from sqlalchemy.ext.asyncio import AsyncSession
 
 
 @pytest.mark.asyncio
@@ -77,11 +77,12 @@ async def test_workflow_service_persists_failure_audit() -> None:
         evidence_corpus=[],
     )
 
-    with pytest.raises(Exception):
+    with pytest.raises(AppError) as exc_info:
         await service.run(payload=payload, request_id="req-1")
 
     persistence.record_workflow_started.assert_awaited_once()
     persistence.persist_failed_run.assert_awaited_once()
+    assert exc_info.value.code == "clinical_reliability_workflow_failed"
 
 
 @pytest.mark.asyncio
@@ -156,9 +157,8 @@ async def test_workflow_service_skips_persistence_when_disabled() -> None:
     persistence.persist_completed_run.assert_not_awaited()
 
 
-def _agent_output():
+def _agent_output() -> SafetyAwareWorkflowOutput:
     from clinical_ai_agents.end_to_end import EndToEndWorkflowOutput
-    from clinical_ai_agents.safety_aware_workflow import SafetyAwareWorkflowOutput
 
     base = EndToEndWorkflowOutput(
         output_id="output-1",

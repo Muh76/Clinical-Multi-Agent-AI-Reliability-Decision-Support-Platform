@@ -1,3 +1,4 @@
+from clinical_ai_platform.observability import get_logger
 from fastapi import FastAPI, Request, status
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
@@ -5,8 +6,6 @@ from pydantic import ValidationError
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from clinical_ai_api.schemas.base import ErrorDetail, ErrorResponse, ResponseMeta
-from clinical_ai_platform.observability import get_logger
-
 
 logger = get_logger(__name__)
 

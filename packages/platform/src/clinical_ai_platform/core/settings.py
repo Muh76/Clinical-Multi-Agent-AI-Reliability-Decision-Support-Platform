@@ -3,7 +3,15 @@ from enum import StrEnum
 from functools import lru_cache
 from pathlib import Path
 
-from pydantic import BaseModel, Field, PostgresDsn, RedisDsn, SecretStr, computed_field, field_validator
+from pydantic import (
+    BaseModel,
+    Field,
+    PostgresDsn,
+    RedisDsn,
+    SecretStr,
+    computed_field,
+    field_validator,
+)
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -114,13 +122,15 @@ class Settings(BaseSettings):
     app_secret_key: SecretStr | None = None
 
     enable_docs: bool = True
-    api_host: str = "0.0.0.0"
+    api_host: str = "0.0.0.0"  # noqa: S104 - container default, overridable via API_HOST
     api_port: int = Field(default=8000, ge=1, le=65535)
     api_workers: int = Field(default=2, ge=1)
     cors_allowed_origins: str = ""
 
     database_url: PostgresDsn = Field(
-        default="postgresql+asyncpg://clinical_ai:clinical_ai@localhost:5432/clinical_ai"
+        default=PostgresDsn(
+            "postgresql+asyncpg://clinical_ai:clinical_ai@localhost:5432/clinical_ai"
+        )
     )
     database_pool_size: int = Field(default=5, ge=1)
     database_max_overflow: int = Field(default=10, ge=0)
@@ -128,7 +138,7 @@ class Settings(BaseSettings):
     database_pool_recycle: int = Field(default=1800, ge=60)
     database_echo: bool = False
 
-    redis_url: RedisDsn = Field(default="redis://localhost:6379/0")
+    redis_url: RedisDsn = Field(default=RedisDsn("redis://localhost:6379/0"))
     redis_max_connections: int = Field(default=20, ge=1)
     redis_socket_timeout: float = Field(default=5.0, gt=0)
     redis_socket_connect_timeout: float = Field(default=5.0, gt=0)
@@ -208,7 +218,8 @@ class Settings(BaseSettings):
             return None
         return value
 
-    @computed_field
+    # Mypy cannot model Pydantic decorating properties. Keep each property type checked.
+    @computed_field  # type: ignore[prop-decorator]
     @property
     def app(self) -> AppSettings:
         return AppSettings(
@@ -219,7 +230,7 @@ class Settings(BaseSettings):
             secret_key=self.app_secret_key,
         )
 
-    @computed_field
+    @computed_field  # type: ignore[prop-decorator]
     @property
     def api(self) -> ApiSettings:
         return ApiSettings(
@@ -230,7 +241,7 @@ class Settings(BaseSettings):
             cors_allowed_origins=_parse_csv(self.cors_allowed_origins),
         )
 
-    @computed_field
+    @computed_field  # type: ignore[prop-decorator]
     @property
     def database(self) -> DatabaseSettings:
         return DatabaseSettings(
@@ -242,7 +253,7 @@ class Settings(BaseSettings):
             echo=self.database_echo,
         )
 
-    @computed_field
+    @computed_field  # type: ignore[prop-decorator]
     @property
     def redis(self) -> RedisSettings:
         return RedisSettings(
@@ -254,7 +265,7 @@ class Settings(BaseSettings):
             key_prefix=self.redis_key_prefix,
         )
 
-    @computed_field
+    @computed_field  # type: ignore[prop-decorator]
     @property
     def observability(self) -> ObservabilitySettings:
         return ObservabilitySettings(
@@ -267,7 +278,7 @@ class Settings(BaseSettings):
             tracing_enabled=self.tracing_enabled,
         )
 
-    @computed_field
+    @computed_field  # type: ignore[prop-decorator]
     @property
     def llm(self) -> LlmSettings:
         return LlmSettings(
@@ -279,7 +290,7 @@ class Settings(BaseSettings):
             max_retries=self.llm_max_retries,
         )
 
-    @computed_field
+    @computed_field  # type: ignore[prop-decorator]
     @property
     def vector_database(self) -> VectorDatabaseSettings:
         return VectorDatabaseSettings(
@@ -290,7 +301,7 @@ class Settings(BaseSettings):
             embedding_model=self.vector_embedding_model,
         )
 
-    @computed_field
+    @computed_field  # type: ignore[prop-decorator]
     @property
     def agents(self) -> AgentSystemSettings:
         return AgentSystemSettings(
@@ -313,13 +324,17 @@ class Settings(BaseSettings):
             if self.app_secret_key is None:
                 raise ValueError("APP_SECRET_KEY is required in production")
 
-        if self.llm_provider != LlmProvider.NONE and self.llm_provider != LlmProvider.LOCAL:
-            if self.llm_api_key is None:
-                raise ValueError("LLM_API_KEY is required for hosted LLM providers")
+        if (
+            self.llm_provider not in {LlmProvider.NONE, LlmProvider.LOCAL}
+            and self.llm_api_key is None
+        ):
+            raise ValueError("LLM_API_KEY is required for hosted LLM providers")
 
-        if self.vector_provider in {VectorProvider.QDRANT, VectorProvider.PINECONE}:
-            if self.vector_database_url is None:
-                raise ValueError("VECTOR_DATABASE_URL is required for external vector providers")
+        if (
+            self.vector_provider in {VectorProvider.QDRANT, VectorProvider.PINECONE}
+            and self.vector_database_url is None
+        ):
+            raise ValueError("VECTOR_DATABASE_URL is required for external vector providers")
 
 
 def _parse_csv(value: str) -> list[str]:

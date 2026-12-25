@@ -54,8 +54,7 @@ class ClinicalAgent(Protocol):
     name: str
     role: AgentRole
 
-    async def run(self, agent_input: AgentInput) -> AgentOutput:
-        ...
+    async def run(self, agent_input: AgentInput) -> AgentOutput: ...
 ```
 
 Every agent receives:

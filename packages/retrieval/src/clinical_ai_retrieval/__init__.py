@@ -19,9 +19,9 @@ from clinical_ai_retrieval.observability import (
 )
 from clinical_ai_retrieval.retrieval_service import RetrievalService
 from clinical_ai_retrieval.schemas import (
-    EvidencePackage,
     EvidenceDocument,
     EvidenceMetadata,
+    EvidencePackage,
     EvidenceSourceType,
     IngestionResult,
     MetadataFilter,

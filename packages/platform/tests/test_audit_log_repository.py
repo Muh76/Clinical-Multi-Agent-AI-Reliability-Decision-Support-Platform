@@ -5,7 +5,6 @@ from unittest.mock import AsyncMock
 from uuid import uuid4
 
 import pytest
-
 from clinical_ai_platform.audit.events import WorkflowAuditEventType
 from clinical_ai_platform.audit.schemas import WorkflowAuditEventRecord, WorkflowAuditLinkage
 from clinical_ai_platform.db.repositories import SqlAlchemyAuditLogRepository
@@ -48,5 +47,6 @@ async def test_append_many_writes_immutable_envelope_to_payload() -> None:
     assert audit_log.workflow_execution_id == execution_id
     assert audit_log.payload["schema_version"] == "workflow-audit/v1"
     assert "occurred_at" in audit_log.payload
+    assert isinstance(audit_log.payload["linkage"], dict)
     assert audit_log.payload["linkage"]["trace_id"] == "trace-xyz"
     session.flush.assert_awaited_once()

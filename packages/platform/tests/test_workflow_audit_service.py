@@ -4,7 +4,6 @@ from unittest.mock import AsyncMock
 from uuid import uuid4
 
 import pytest
-
 from clinical_ai_platform.audit.events import WorkflowAuditEventType
 from clinical_ai_platform.audit.service import WorkflowAuditService
 from clinical_ai_platform.db.models.audit_log import AuditLog

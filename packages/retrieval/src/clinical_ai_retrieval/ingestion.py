@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import asyncio
 import json
 from abc import ABC, abstractmethod
 from pathlib import Path
@@ -8,13 +9,14 @@ from uuid import NAMESPACE_URL, uuid5
 
 from clinical_ai_retrieval.observability import NoopRetrievalObserver, RetrievalObserver
 from clinical_ai_retrieval.schemas import (
+    Citation,
     EvidenceDocument,
     EvidenceMetadata,
     EvidenceSourceType,
+    IndexingResult,
     IngestionFailure,
     IngestionResult,
     IngestionStatus,
-    IndexingResult,
     LoadedDocument,
 )
 
@@ -50,7 +52,7 @@ class TextFileLoader(DocumentLoader):
             LoadedDocument(
                 source_uri=str(path),
                 source_type=self.source_type,
-                raw_text=path.read_text(encoding="utf-8"),
+                raw_text=await asyncio.to_thread(path.read_text, encoding="utf-8"),
                 raw_metadata={"filename": path.name},
             )
         ]
@@ -62,7 +64,7 @@ class JsonRecordLoader(DocumentLoader):
 
     async def load(self, source_uri: str) -> list[LoadedDocument]:
         path = Path(source_uri)
-        payload = json.loads(path.read_text(encoding="utf-8"))
+        payload = json.loads(await asyncio.to_thread(path.read_text, encoding="utf-8"))
         records = payload if isinstance(payload, list) else payload.get("records", [payload])
         return [
             LoadedDocument(
@@ -70,14 +72,16 @@ class JsonRecordLoader(DocumentLoader):
                 source_type=self.source_type,
                 raw_text=str(record.get("abstract") or record.get("text") or ""),
                 raw_metadata={
-                    key: value
-                    for key, value in record.items()
-                    if key not in {"abstract", "text"}
+                    key: value for key, value in record.items() if key not in {"abstract", "text"}
                 },
             )
             for index, record in enumerate(records)
             if isinstance(record, dict)
         ]
+
+
+def _sorted_matches(path: Path, pattern: str) -> list[Path]:
+    return sorted(path.glob(pattern))
 
 
 class DirectoryLoader(DocumentLoader):
@@ -94,7 +98,7 @@ class DirectoryLoader(DocumentLoader):
         path = Path(source_uri)
         documents: list[LoadedDocument] = []
         for pattern in self.patterns:
-            for file_path in sorted(path.glob(pattern)):
+            for file_path in await asyncio.to_thread(_sorted_matches, path, pattern):
                 loader: DocumentLoader
                 if file_path.suffix.lower() == ".json":
                     loader = JsonRecordLoader(self.source_type)
@@ -248,9 +252,7 @@ class KnowledgeIngestionPipeline:
             failure_count=len(failures),
         )
         status = (
-            IngestionStatus.FAILED
-            if failures and indexed_count == 0
-            else IngestionStatus.INDEXED
+            IngestionStatus.FAILED if failures and indexed_count == 0 else IngestionStatus.INDEXED
         )
         citations = [document_to_citation(document) for document in documents[:indexed_count]]
         return IngestionResult(
@@ -304,7 +306,7 @@ def ingestion_failure(
     )
 
 
-def document_to_citation(document: EvidenceDocument):
+def document_to_citation(document: EvidenceDocument) -> Citation:
     from clinical_ai_retrieval.chunking import chunk_citation
 
     return chunk_citation(document, 0, document.text)
@@ -332,6 +334,8 @@ def optional_string(value: object) -> str | None:
 def optional_int(value: object) -> int | None:
     if value is None or value == "":
         return None
+    if not isinstance(value, (str, int, float)):
+        raise ValueError("Expected a numeric publication year")
     return int(value)
 
 
@@ -345,7 +349,5 @@ def list_value(value: object, *, default: list[str] | None = None) -> list[str]:
 
 def primitive_metadata(metadata: dict[str, Any]) -> dict[str, str | int | float | bool]:
     return {
-        key: value
-        for key, value in metadata.items()
-        if isinstance(value, str | int | float | bool)
+        key: value for key, value in metadata.items() if isinstance(value, str | int | float | bool)
     }

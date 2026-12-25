@@ -2,8 +2,6 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
-from fastapi.testclient import TestClient
-
 from clinical_ai_agents import (
     AgentWorkflowOrchestrator,
     EndToEndClinicalReliabilityWorkflowRunner,
@@ -29,41 +27,42 @@ from clinical_ai_retrieval.schemas import (
 )
 from clinical_ai_retrieval.scoring import attach_reliability_scores
 from clinical_ai_safety import HumanApprovalWorkflowEngine
+from fastapi.testclient import TestClient
 
 
 @dataclass
 class RecordingQdrantRetriever:
-  """Test double that records Qdrant-path invocations without a live vector store."""
+    """Test double that records Qdrant-path invocations without a live vector store."""
 
-  backend: RetrievalBackend = RetrievalBackend.QDRANT
-  calls: list[RetrievalContext] = field(default_factory=list)
+    backend: RetrievalBackend = RetrievalBackend.QDRANT
+    calls: list[RetrievalContext] = field(default_factory=list)
 
-  async def retrieve_candidates(self, context: RetrievalContext) -> RetrieverOutput:
-      self.calls.append(context)
-      result = RetrievalResult(
-          chunk_id="qdrant:renal-guidance:0",
-          document_id="nice_guideline:renal-guidance",
-          score=0.91,
-          text="Vancomycin dosing should consider renal function and creatinine trends.",
-          metadata=EvidenceMetadata(
-              source_type=EvidenceSourceType.NICE_GUIDELINE,
-              source_id="renal-guidance",
-              title="Renal dosing guidance",
-              citation_id="nice_guideline:renal-guidance",
-              evidence_level="guideline",
-          ),
-          dense_score=0.91,
-      )
-      scored = attach_reliability_scores([result])
-      return RetrieverOutput(
-          candidates=scored,
-          backend=self.backend,
-          dense_result_count=len(scored),
-          retrieval_latency_ms=1.5,
-      )
+    async def retrieve_candidates(self, context: RetrievalContext) -> RetrieverOutput:
+        self.calls.append(context)
+        result = RetrievalResult(
+            chunk_id="qdrant:renal-guidance:0",
+            document_id="nice_guideline:renal-guidance",
+            score=0.91,
+            text="Vancomycin dosing should consider renal function and creatinine trends.",
+            metadata=EvidenceMetadata(
+                source_type=EvidenceSourceType.NICE_GUIDELINE,
+                source_id="renal-guidance",
+                title="Renal dosing guidance",
+                citation_id="nice_guideline:renal-guidance",
+                evidence_level="guideline",
+            ),
+            dense_score=0.91,
+        )
+        scored = attach_reliability_scores([result])
+        return RetrieverOutput(
+            candidates=scored,
+            backend=self.backend,
+            dense_result_count=len(scored),
+            retrieval_latency_ms=1.5,
+        )
 
 
-def _workflow_payload(*, include_inline_corpus: bool) -> dict:
+def _workflow_payload(*, include_inline_corpus: bool) -> dict[str, object]:
     payload = {
         "case_id": "case-qdrant",
         "patient_context": {
@@ -100,10 +99,7 @@ def _workflow_payload(*, include_inline_corpus: bool) -> dict:
                 "source_id": "local-renal-dosing",
                 "source_type": "local_policy",
                 "title": "Renal dosing policy",
-                "text": (
-                    "Vancomycin dosing should consider renal function "
-                    "and creatinine trends."
-                ),
+                "text": ("Vancomycin dosing should consider renal function and creatinine trends."),
                 "citation_id": "local_policy:local-renal-dosing",
                 "evidence_level": "guideline",
             }

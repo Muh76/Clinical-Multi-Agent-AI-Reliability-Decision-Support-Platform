@@ -4,11 +4,6 @@ from datetime import UTC, datetime
 from typing import Any
 from uuid import uuid4
 
-from clinical_ai_agents.end_to_end import (
-    EndToEndClinicalReliabilityWorkflowRunner,
-    EndToEndWorkflowOutput,
-    EndToEndWorkflowRequest,
-)
 from clinical_ai_platform.observability import get_logger
 from clinical_ai_safety import (
     ApprovalWorkflowOutput,
@@ -34,6 +29,11 @@ from clinical_ai_safety import (
 )
 from pydantic import BaseModel, ConfigDict, Field
 
+from clinical_ai_agents.end_to_end import (
+    EndToEndClinicalReliabilityWorkflowRunner,
+    EndToEndWorkflowOutput,
+    EndToEndWorkflowRequest,
+)
 
 logger = get_logger(__name__)
 

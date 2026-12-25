@@ -1,13 +1,12 @@
 from logging.config import fileConfig
 
 from alembic import context
+from clinical_ai_platform.core.config import get_settings
+from clinical_ai_platform.db import models  # noqa: F401
+from clinical_ai_platform.db.base import Base
 from sqlalchemy import pool
 from sqlalchemy.engine import Connection
 from sqlalchemy.ext.asyncio import async_engine_from_config
-
-from clinical_ai_platform.core.config import get_settings
-from clinical_ai_platform.db.base import Base
-from clinical_ai_platform.db import models  # noqa: F401
 
 config = context.config
 

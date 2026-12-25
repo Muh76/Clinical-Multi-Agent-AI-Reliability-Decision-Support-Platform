@@ -8,7 +8,6 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from clinical_ai_platform.audit.events import WorkflowAuditEventType
 
-
 AUDIT_SCHEMA_VERSION = "workflow-audit/v1"
 
 

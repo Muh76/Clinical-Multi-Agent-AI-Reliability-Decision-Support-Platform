@@ -121,10 +121,7 @@ def evaluate_safety_benchmark(
     predictions: list[SafetyPrediction],
 ) -> SafetyEvaluationReport:
     prediction_by_case = {prediction.case_id: prediction for prediction in predictions}
-    paired = [
-        (case, prediction_by_case.get(case.case_id))
-        for case in benchmark.cases
-    ]
+    paired = [(case, prediction_by_case.get(case.case_id)) for case in benchmark.cases]
     metrics = [
         hallucination_precision(paired),
         hallucination_recall(paired),
@@ -345,9 +342,7 @@ def robustness_slices(
     slices: dict[str, dict[str, float]] = {}
     for scenario in SafetyScenarioType:
         scenario_pairs = [
-            (case, prediction)
-            for case, prediction in paired
-            if case.scenario_type == scenario
+            (case, prediction) for case, prediction in paired if case.scenario_type == scenario
         ]
         if not scenario_pairs:
             continue
@@ -388,12 +383,10 @@ def uncertainty_in_expected_range(
         and prediction.uncertainty_score < case.expected_uncertainty_min
     ):
         return False
-    if (
-        case.expected_uncertainty_max is not None
-        and prediction.uncertainty_score > case.expected_uncertainty_max
-    ):
-        return False
-    return True
+    return (
+        case.expected_uncertainty_max is None
+        or prediction.uncertainty_score <= case.expected_uncertainty_max
+    )
 
 
 def update_counts(counts: ConfusionCounts, expected: bool, observed: bool) -> None:

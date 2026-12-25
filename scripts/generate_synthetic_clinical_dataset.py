@@ -14,8 +14,7 @@ from dataclasses import asdict, dataclass
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
-from uuid import uuid5, NAMESPACE_URL
-
+from uuid import NAMESPACE_URL, uuid5
 
 DISCLAIMER = "Synthetic development data only. Not real patient data."
 
@@ -133,7 +132,7 @@ def generate_dataset(
     start_at: datetime,
 ) -> list[SyntheticPatientRecord]:
     validate_generation_args(patient_count, observations_per_patient)
-    rng = random.Random(seed)
+    rng = random.Random(seed)  # noqa: S311 - reproducible synthetic data only
     records: list[SyntheticPatientRecord] = []
 
     for index in range(patient_count):
@@ -466,7 +465,7 @@ def main() -> None:
         observations_per_patient=args.observations_per_patient,
         start_at=start_at,
     )
-    print(
+    print(  # noqa: T201 - CLI emits a JSON summary on stdout
         json.dumps(
             {
                 "status": "generated",

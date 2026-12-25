@@ -12,4 +12,3 @@ class EvaluationRunResponse(BaseModel):
     status: str
     case_id: str
     evaluator_name: str
-

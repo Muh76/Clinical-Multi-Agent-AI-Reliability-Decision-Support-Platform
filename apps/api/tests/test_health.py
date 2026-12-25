@@ -1,15 +1,14 @@
-from fastapi.testclient import TestClient
-
 from clinical_ai_api.api.dependencies import get_health_service
 from clinical_ai_api.main import create_app
 from clinical_ai_api.schemas.base import ResponseMeta
 from clinical_ai_api.schemas.health import DependencyHealth, HealthResponse
+from fastapi.testclient import TestClient
 
 
 class FakeHealthService:
     async def get_health(self, *, request_id: str | None = None) -> HealthResponse:
         return HealthResponse(
-            status="ok",
+            status="healthy",
             service="test-service",
             version="0.1.0",
             environment="test",
@@ -136,52 +135,52 @@ def test_api_v1_clinical_reliability_workflow_endpoint() -> None:
         response = client.post(
             "/api/v1/workflows/clinical-reliability",
             json={
-            "case_id": "case-1",
-            "patient_context": {
-                "patient_id": "patient-1",
-                "vitals": [
-                    {
-                        "name": "heart_rate",
-                        "value": {"value": 112, "unit": "beats/min"},
-                        "temporal": {"observed_at": "2026-05-20T08:00:00Z"},
-                    }
-                ],
-                "labs": [
-                    {
-                        "test_name": "creatinine",
-                        "value": {"value": 1.8, "unit": "mg/dL"},
-                        "temporal": {"observed_at": "2026-05-20T08:10:00Z"},
-                    }
-                ],
-                "medications": [
-                    {
-                        "medication_name": "vancomycin",
-                        "route": "IV",
-                        "temporal": {"observed_at": "2026-05-20T08:15:00Z"},
-                    }
-                ],
-            },
-            "evidence_query": "creatinine vancomycin renal dosing",
-            "evidence_corpus": [
-                {
-                    "source_id": "local-renal-dosing",
-                    "source_type": "local_policy",
-                    "title": "Renal dosing policy",
-                    "text": (
-                        "Vancomycin dosing should consider renal function "
-                        "and creatinine trends."
-                    ),
-                    "citation_id": "local_policy:local-renal-dosing",
-                    "evidence_level": "guideline",
+                "case_id": "case-1",
+                "patient_context": {
+                    "patient_id": "patient-1",
+                    "vitals": [
+                        {
+                            "name": "heart_rate",
+                            "value": {"value": 112, "unit": "beats/min"},
+                            "temporal": {"observed_at": "2026-05-20T08:00:00Z"},
+                        }
+                    ],
+                    "labs": [
+                        {
+                            "test_name": "creatinine",
+                            "value": {"value": 1.8, "unit": "mg/dL"},
+                            "temporal": {"observed_at": "2026-05-20T08:10:00Z"},
+                        }
+                    ],
+                    "medications": [
+                        {
+                            "medication_name": "vancomycin",
+                            "route": "IV",
+                            "temporal": {"observed_at": "2026-05-20T08:15:00Z"},
+                        }
+                    ],
                 },
-                {
-                    "source_id": "unrelated",
-                    "source_type": "synthetic_protocol",
-                    "title": "Unrelated protocol",
-                    "text": "This protocol discusses discharge paperwork only.",
-                },
-            ],
-            "top_k": 1,
+                "evidence_query": "creatinine vancomycin renal dosing",
+                "evidence_corpus": [
+                    {
+                        "source_id": "local-renal-dosing",
+                        "source_type": "local_policy",
+                        "title": "Renal dosing policy",
+                        "text": (
+                            "Vancomycin dosing should consider renal function "
+                            "and creatinine trends."
+                        ),
+                        "citation_id": "local_policy:local-renal-dosing",
+                        "evidence_level": "guideline",
+                    },
+                    {
+                        "source_id": "unrelated",
+                        "source_type": "synthetic_protocol",
+                        "title": "Unrelated protocol",
+                        "text": "This protocol discusses discharge paperwork only.",
+                    },
+                ],
+                "top_k": 1,
             },
         )
         payload = response.json()["data"]
@@ -236,52 +235,52 @@ def test_api_v1_evidence_workflow_endpoint() -> None:
         response = client.post(
             "/api/v1/workflows/evidence-grounding",
             json={
-            "case_id": "case-1",
-            "patient_context": {
-                "patient_id": "patient-1",
-                "vitals": [
-                    {
-                        "name": "heart_rate",
-                        "value": {"value": 112, "unit": "beats/min"},
-                        "temporal": {"observed_at": "2026-05-20T08:00:00Z"},
-                    }
-                ],
-                "labs": [
-                    {
-                        "test_name": "creatinine",
-                        "value": {"value": 1.8, "unit": "mg/dL"},
-                        "temporal": {"observed_at": "2026-05-20T08:10:00Z"},
-                    }
-                ],
-                "medications": [
-                    {
-                        "medication_name": "vancomycin",
-                        "route": "IV",
-                        "temporal": {"observed_at": "2026-05-20T08:15:00Z"},
-                    }
-                ],
-            },
-            "evidence_query": "creatinine vancomycin renal dosing",
-            "evidence_corpus": [
-                {
-                    "source_id": "local-renal-dosing",
-                    "source_type": "local_policy",
-                    "title": "Renal dosing policy",
-                    "text": (
-                        "Vancomycin dosing should consider renal function "
-                        "and creatinine trends."
-                    ),
-                    "citation_id": "local_policy:local-renal-dosing",
-                    "evidence_level": "guideline",
+                "case_id": "case-1",
+                "patient_context": {
+                    "patient_id": "patient-1",
+                    "vitals": [
+                        {
+                            "name": "heart_rate",
+                            "value": {"value": 112, "unit": "beats/min"},
+                            "temporal": {"observed_at": "2026-05-20T08:00:00Z"},
+                        }
+                    ],
+                    "labs": [
+                        {
+                            "test_name": "creatinine",
+                            "value": {"value": 1.8, "unit": "mg/dL"},
+                            "temporal": {"observed_at": "2026-05-20T08:10:00Z"},
+                        }
+                    ],
+                    "medications": [
+                        {
+                            "medication_name": "vancomycin",
+                            "route": "IV",
+                            "temporal": {"observed_at": "2026-05-20T08:15:00Z"},
+                        }
+                    ],
                 },
-                {
-                    "source_id": "unrelated",
-                    "source_type": "synthetic_protocol",
-                    "title": "Unrelated protocol",
-                    "text": "This protocol discusses discharge paperwork only.",
-                },
-            ],
-            "top_k": 1,
+                "evidence_query": "creatinine vancomycin renal dosing",
+                "evidence_corpus": [
+                    {
+                        "source_id": "local-renal-dosing",
+                        "source_type": "local_policy",
+                        "title": "Renal dosing policy",
+                        "text": (
+                            "Vancomycin dosing should consider renal function "
+                            "and creatinine trends."
+                        ),
+                        "citation_id": "local_policy:local-renal-dosing",
+                        "evidence_level": "guideline",
+                    },
+                    {
+                        "source_id": "unrelated",
+                        "source_type": "synthetic_protocol",
+                        "title": "Unrelated protocol",
+                        "text": "This protocol discusses discharge paperwork only.",
+                    },
+                ],
+                "top_k": 1,
             },
         )
         payload = response.json()["data"]

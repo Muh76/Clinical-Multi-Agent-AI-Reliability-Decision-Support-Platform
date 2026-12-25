@@ -485,8 +485,7 @@ def interruption_decision(events: list[EscalationEvent]) -> WorkflowInterruption
             reason="One or more escalation events require human review before continuation.",
         )
     if any(
-        item.action == WorkflowInterruptionAction.CONTINUE_WITH_QUALIFICATION
-        for item in events
+        item.action == WorkflowInterruptionAction.CONTINUE_WITH_QUALIFICATION for item in events
     ):
         return WorkflowInterruptionDecision(
             action=WorkflowInterruptionAction.CONTINUE_WITH_QUALIFICATION,

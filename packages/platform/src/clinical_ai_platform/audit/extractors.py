@@ -109,7 +109,11 @@ def retrieval_failed_audit_details(response: dict[str, Any]) -> dict[str, object
 
     evidence = response.get("evidence", [])
     evidence_count = len(evidence) if isinstance(evidence, list) else 0
-    retrieved_count = retrieval.get("retrieved_count", evidence_count) if isinstance(retrieval, dict) else evidence_count
+    retrieved_count = (
+        retrieval.get("retrieved_count", evidence_count)
+        if isinstance(retrieval, dict)
+        else evidence_count
+    )
     candidate_count = retrieval.get("candidate_count", 0) if isinstance(retrieval, dict) else 0
     if candidate_count > 0 and retrieved_count == 0 and evidence_count == 0:
         return {

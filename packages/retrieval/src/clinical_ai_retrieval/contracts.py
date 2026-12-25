@@ -1,16 +1,17 @@
 from typing import Protocol
 
 from clinical_ai_retrieval.context import RetrievalContext
+from clinical_ai_retrieval.retrievers.types import Retriever as Retriever
+from clinical_ai_retrieval.retrievers.types import RetrieverOutput as RetrieverOutput
 from clinical_ai_retrieval.schemas import (
     EvidenceDocument,
     EvidencePackage,
     EvidenceSourceType,
-    IngestionResult,
     IndexingResult,
+    IngestionResult,
     RetrievalQuery,
     RetrievalResult,
 )
-from clinical_ai_retrieval.retrievers.types import RetrieverOutput
 
 
 class LegacyEvidenceRetriever(Protocol):
@@ -21,11 +22,6 @@ class LegacyEvidenceRetriever(Protocol):
 class VectorEvidenceRetriever(Protocol):
     async def retrieve(self, query: RetrievalQuery) -> list[RetrievalResult]:
         """Retrieve ranked evidence chunks with provenance and metadata."""
-
-
-class Retriever(Protocol):
-    async def retrieve_candidates(self, context: RetrievalContext) -> RetrieverOutput:
-        """Return candidate retrieval results for downstream packaging."""
 
 
 class EvidencePackager(Protocol):

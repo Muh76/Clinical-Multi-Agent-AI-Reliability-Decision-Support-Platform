@@ -4,18 +4,10 @@ from datetime import UTC, datetime
 from time import perf_counter
 from typing import Any
 
-from clinical_ai_agents.contracts import (
-    AgentFinding,
-    AgentInput,
-    AgentOutput,
-    AgentRole,
-    AgentRunStatus,
-    ConfidenceBand,
-    ConfidenceScore,
-)
 from clinical_ai_platform.observability import get_logger
-from clinical_ai_retrieval.context import EvidenceCorpusItem, build_retrieval_context
-from clinical_ai_retrieval.observability import langfuse_retrieval_span
+from clinical_ai_retrieval.context import EvidenceCorpusItem as EvidenceCorpusItem
+from clinical_ai_retrieval.context import build_retrieval_context
+from clinical_ai_retrieval.observability import RetrievalTrace, langfuse_retrieval_span
 from clinical_ai_retrieval.packaging import relevance_reasoning_for_item
 from clinical_ai_retrieval.retrieval_service import RetrievalService
 from clinical_ai_retrieval.schemas import (
@@ -28,6 +20,15 @@ from clinical_ai_retrieval.schemas import (
 )
 from pydantic import BaseModel, ConfigDict, Field
 
+from clinical_ai_agents.contracts import (
+    AgentFinding,
+    AgentInput,
+    AgentOutput,
+    AgentRole,
+    AgentRunStatus,
+    ConfidenceBand,
+    ConfidenceScore,
+)
 
 logger = get_logger(__name__)
 
@@ -123,9 +124,7 @@ class EvidenceRetrievalAgent:
             confidence = build_confidence(evidence_package, agent_package)
             findings = retrieval_findings(evidence_package)
             status = (
-                AgentRunStatus.COMPLETED
-                if evidence_package.evidence
-                else AgentRunStatus.SKIPPED
+                AgentRunStatus.COMPLETED if evidence_package.evidence else AgentRunStatus.SKIPPED
             )
             output = AgentOutput(
                 case_id=agent_input.case_id,
@@ -146,10 +145,7 @@ class EvidenceRetrievalAgent:
                     "fusion_strategy": evidence_package.diagnostics.fusion_strategy.value,
                     "reranked": evidence_package.diagnostics.reranked,
                     "source_types": sorted(
-                        {
-                            item.metadata.source_type.value
-                            for item in evidence_package.evidence
-                        }
+                        {item.metadata.source_type.value for item in evidence_package.evidence}
                     ),
                     "relevance_reasoning": agent_package.relevance_reasoning,
                 },
@@ -246,7 +242,7 @@ def build_agent_package(
     evidence_package: EvidencePackage,
     retrieval_query: RetrievalQuery,
     *,
-    retrieval_trace: object | None = None,
+    retrieval_trace: RetrievalTrace | None = None,
 ) -> EvidenceRetrievalAgentPackage:
     evidence = [
         RetrievedEvidenceAgentItem(

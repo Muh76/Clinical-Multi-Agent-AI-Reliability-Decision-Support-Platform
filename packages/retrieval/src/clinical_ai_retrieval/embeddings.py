@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import asyncio
 from abc import ABC, abstractmethod
+from typing import cast
 
 
 class EmbeddingProvider(ABC):
@@ -38,7 +39,10 @@ class SentenceTransformerEmbeddingProvider(EmbeddingProvider):
         self._batch_size = batch_size
         self._normalize_embeddings = normalize_embeddings
         self._model = SentenceTransformer(model_name)
-        self._dimension = int(self._model.get_sentence_embedding_dimension())
+        dimension = self._model.get_sentence_embedding_dimension()
+        if dimension is None or dimension <= 0:
+            raise ValueError("Embedding model must report a positive vector dimension")
+        self._dimension = dimension
 
     @property
     def model_name(self) -> str:
@@ -60,7 +64,7 @@ class SentenceTransformerEmbeddingProvider(EmbeddingProvider):
             normalize_embeddings=self._normalize_embeddings,
             show_progress_bar=False,
         )
-        return vectors.astype(float).tolist()
+        return cast(list[list[float]], vectors.astype(float).tolist())
 
 
 class HostedEmbeddingProvider(EmbeddingProvider):

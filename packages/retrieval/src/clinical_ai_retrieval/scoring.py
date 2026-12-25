@@ -1,6 +1,5 @@
 from clinical_ai_retrieval.schemas import EvidenceSourceType, RetrievalResult
 
-
 SOURCE_RELIABILITY_PRIORS: dict[EvidenceSourceType, float] = {
     EvidenceSourceType.NICE_GUIDELINE: 0.95,
     EvidenceSourceType.LOCAL_POLICY: 0.88,

@@ -177,7 +177,9 @@ class GroundedEvidenceWorkflowResponse(BaseModel):
     trace: WorkflowTrace
     safety_critic_integration_points: list[SafetyCriticIntegrationPoint]
     orchestration_status: str = Field(
-        description="Status from AgentWorkflowOrchestrator (completed, failed, partial, requires_review).",
+        description=(
+            "Status from AgentWorkflowOrchestrator (completed, failed, partial, requires_review)."
+        ),
     )
     agent_execution_order: list[str] = Field(
         default_factory=lambda: ["patient_context", "evidence_retrieval", "risk_analysis"],

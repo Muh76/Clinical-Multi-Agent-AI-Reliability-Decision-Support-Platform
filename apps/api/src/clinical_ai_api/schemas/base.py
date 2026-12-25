@@ -1,9 +1,6 @@
 from datetime import UTC, datetime
-from typing import Generic, TypeVar
 
 from pydantic import BaseModel, Field
-
-DataT = TypeVar("DataT")
 
 
 class ResponseMeta(BaseModel):
@@ -11,7 +8,7 @@ class ResponseMeta(BaseModel):
     generated_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
 
 
-class ApiResponse(BaseModel, Generic[DataT]):
+class ApiResponse[DataT](BaseModel):
     data: DataT
     meta: ResponseMeta
 
@@ -20,7 +17,7 @@ class ApiResponse(BaseModel, Generic[DataT]):
         return cls(data=data, meta=ResponseMeta(request_id=request_id))
 
 
-class CollectionResponse(BaseModel, Generic[DataT]):
+class CollectionResponse[DataT](BaseModel):
     data: list[DataT]
     meta: ResponseMeta
     total: int
@@ -44,4 +41,3 @@ class ErrorResponse(BaseModel):
     meta: ResponseMeta
     error: ErrorDetail
     details: list[ErrorDetail] = Field(default_factory=list)
-

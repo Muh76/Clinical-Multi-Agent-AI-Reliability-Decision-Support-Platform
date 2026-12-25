@@ -20,4 +20,3 @@ async def assess_safety(
 ) -> ApiResponse[SafetyAssessmentResponse]:
     assessment = await service.assess(payload=payload)
     return ApiResponse.from_data(data=assessment, request_id=request_id)
-

@@ -8,8 +8,8 @@ from clinical_ai_retrieval.schemas import (
     EvidenceDocument,
     EvidenceMetadata,
     EvidenceSourceType,
-    RetrievalQuery,
     RetrievalModel,
+    RetrievalQuery,
 )
 
 

@@ -19,4 +19,3 @@ async def list_patients(
 ) -> CollectionResponse[PatientSummary]:
     patients = await service.list_patients()
     return CollectionResponse.from_data(data=patients, request_id=request_id)
-

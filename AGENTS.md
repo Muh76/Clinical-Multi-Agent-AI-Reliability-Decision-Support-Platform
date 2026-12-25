@@ -62,9 +62,9 @@ and a uv monorepo. Verify implementation in source before relying on design note
   tests. Never weaken assertions or skip tests just to pass.
 - Start with the affected pytest node or file, then related suites, then broader tests.
 
-Run from the repository root in PowerShell with a prepared workspace and dev tools.
-`--no-sync` skips environment synchronization. `--offline` applies to uv only.
-If tools are missing, report the gap. Do not silently install them or drop the flags.
+Run from the repository root in PowerShell with the workspace packages and dev group installed.
+Keep both flags. `--no-sync` skips environment sync. `--offline` restricts uv alone.
+Check API startup and tests for network access. Report missing tools without installing them.
 
 | Task | Command |
 | --- | --- |
@@ -76,16 +76,16 @@ If tools are missing, report the gap. Do not silently install them or drop the f
 | Check formatting | `uv run --offline --no-sync python -m ruff format --check .` |
 | Strict types | `uv run --offline --no-sync python -m mypy apps packages` |
 
-Root [pytest settings](pyproject.toml) discover only `apps/api/tests` and the `tests`
-directories in `packages/agents`, `packages/retrieval` and `packages/platform`. Pass other
-suites explicitly. Coverage targets only the API and platform. The [Makefile](Makefile)
+Root [pytest settings](pyproject.toml) require pytest-cov and default to `apps/api/tests`
+and the `tests` directories in `packages/agents`, `packages/retrieval` and `packages/platform`.
+Pass other suites explicitly. Coverage targets only the API and platform. The [Makefile](Makefile)
 offers test, lint and typecheck targets, but allows uv to sync. `make format` edits files.
 
 ## Communication and maintenance
 
 - Search narrowly and read only relevant files. Avoid repeated repository scans,
   redundant tool calls, full file dumps, long logs and repeated explanations.
-- Keep responses concise and actionable. Suggest relevant study topics. Go deeper on request.
+- Explain why a solution fits. Keep advice concise and actionable. Suggest study topics and go deeper on request.
 - Record meaningful architecture and engineering decisions in doc.md using its ADR
   format. Keep README.md aligned with implemented behaviour. Distinguish implemented,
   experimental and planned work. Prefer updating existing documentation.

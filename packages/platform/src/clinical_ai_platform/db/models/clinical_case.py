@@ -49,4 +49,3 @@ class ClinicalCase(UuidPrimaryKeyMixin, TimestampMixin, Base):
         back_populates="clinical_case",
         passive_deletes=True,
     )
-

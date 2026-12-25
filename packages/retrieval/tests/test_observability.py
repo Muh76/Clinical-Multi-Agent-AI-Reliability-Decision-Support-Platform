@@ -6,13 +6,13 @@ from clinical_ai_retrieval.observability import (
     InMemoryRetrievalMetricsSink,
     StructuredRetrievalObserver,
 )
-from clinical_ai_retrieval.schemas import RetrievalBackend
 from clinical_ai_retrieval.retrieval_service import RetrievalService
 from clinical_ai_retrieval.retrievers.types import RetrieverOutput
 from clinical_ai_retrieval.schemas import (
     EvidenceMetadata,
     EvidenceSourceType,
     FusionStrategy,
+    RetrievalBackend,
     RetrievalMode,
     RetrievalQuery,
     RetrievalResult,

@@ -1,8 +1,8 @@
 from clinical_ai_platform.persistence.dto import WorkflowExecutionRecord
 from clinical_ai_platform.persistence.mappers import (
+    escalation_metadata_from_response,
     evidence_metadata_from_response,
     evidence_snapshot_from_response,
-    escalation_metadata_from_response,
     patient_context_metadata_from_request,
     risk_metadata_from_response,
     safety_metadata_from_response,

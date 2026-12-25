@@ -1,0 +1,69 @@
+name: CI
+
+"on":
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    name: Python quality
+    runs-on: windows-latest
+    timeout-minutes: 30
+    env:
+      HF_HUB_OFFLINE: "1"
+      PERSIST_WORKFLOWS: "false"
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@61cb8a9741eeb8a550a1b8544337180c0fc8476b # v7.2.0
+        with:
+          version: "0.13.5"
+          python-version: "3.14.4"
+          enable-cache: false
+
+      - name: Install workspace and development tools
+        id: sync
+        run: uv sync --all-packages --group dev
+
+      # Run every check after setup succeeds, even if an earlier check failed.
+      - name: Lint
+        run: uv run --offline --no-sync python -m ruff check .
+
+      - name: Check formatting
+        if: ${{ !cancelled() && steps.sync.outcome == 'success' }}
+        run: uv run --offline --no-sync python -m ruff format --check .
+
+      - name: Check types
+        if: ${{ !cancelled() && steps.sync.outcome == 'success' }}
+        run: uv run --offline --no-sync python -m mypy apps packages
+
+      - name: Test with coverage
+        id: tests
+        if: ${{ !cancelled() && steps.sync.outcome == 'success' }}
+        run: uv run --offline --no-sync python -m pytest --cov-report=xml:coverage.xml
+
+      - name: Summarize API and platform coverage
+        if: ${{ !cancelled() && hashFiles('coverage.xml') != '' }}
+        run: uv run --offline --no-sync python -m coverage report --format=markdown >> $env:GITHUB_STEP_SUMMARY
+
+      - name: Upload coverage XML
+        if: ${{ !cancelled() && (steps.tests.outcome == 'success' || hashFiles('coverage.xml') != '') }}
+        uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
+        with:
+          name: coverage
+          path: coverage.xml
+          retention-days: 7
+          if-no-files-found: error

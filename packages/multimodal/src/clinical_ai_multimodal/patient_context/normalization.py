@@ -6,12 +6,11 @@ from decimal import Decimal, InvalidOperation
 from typing import Any
 
 from clinical_ai_multimodal.patient_context.schemas import (
-    MissingValueMarker,
     MissingnessReason,
+    MissingValueMarker,
     NormalizedQuantity,
     ReferenceRange,
 )
-
 
 UNIT_ALIASES: dict[str, str] = {
     "bpm": "beats/min",

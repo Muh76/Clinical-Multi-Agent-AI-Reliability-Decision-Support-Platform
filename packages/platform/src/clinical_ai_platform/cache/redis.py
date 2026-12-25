@@ -1,14 +1,27 @@
-from redis.asyncio import ConnectionPool, Redis
+from typing import TYPE_CHECKING, Protocol, cast
+
+from redis.asyncio import Connection, ConnectionPool, Redis
 
 from clinical_ai_platform.core.config import Settings, get_settings
+
+# types-redis models decoded responses with a generic that redis-py lacks at runtime.
+if TYPE_CHECKING:
+    RedisClient = Redis[str]
+else:
+    RedisClient = Redis
+
+
+# types-redis 4.x predates the async close method in redis-py 5+.
+class _AsyncClosable(Protocol):
+    async def aclose(self) -> None: ...
 
 
 class RedisManager:
     """Lifecycle manager for a shared async Redis client."""
 
     def __init__(self) -> None:
-        self._pool: ConnectionPool | None = None
-        self._client: Redis | None = None
+        self._pool: ConnectionPool[Connection] | None = None
+        self._client: RedisClient | None = None
 
     def init(self, settings: Settings | None = None) -> None:
         if self._client is not None:
@@ -23,17 +36,17 @@ class RedisManager:
             health_check_interval=resolved_settings.redis.health_check_interval,
             decode_responses=True,
         )
-        self._client = Redis(connection_pool=self._pool)
+        self._client = Redis(connection_pool=self._pool, decode_responses=True)
 
     async def close(self) -> None:
         if self._client is not None:
-            await self._client.aclose()
+            await cast(_AsyncClosable, self._client).aclose()
         if self._pool is not None:
-            await self._pool.aclose()
+            await cast(_AsyncClosable, self._pool).aclose()
         self._client = None
         self._pool = None
 
-    def client(self) -> Redis:
+    def client(self) -> RedisClient:
         if self._client is None:
             self.init()
         if self._client is None:
@@ -55,7 +68,7 @@ async def close_redis() -> None:
     await redis_manager.close()
 
 
-def get_redis() -> Redis:
+def get_redis() -> RedisClient:
     return redis_manager.client()
 
 

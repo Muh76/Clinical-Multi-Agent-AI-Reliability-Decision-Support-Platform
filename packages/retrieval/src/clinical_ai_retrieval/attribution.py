@@ -34,10 +34,7 @@ class SourceAttributionTracker:
         available_citations: list[Citation],
     ) -> dict[str, bool]:
         available_ids = {citation.citation_id for citation in available_citations}
-        return {
-            citation_id: citation_id in available_ids
-            for citation_id in claimed_citation_ids
-        }
+        return {citation_id: citation_id in available_ids for citation_id in claimed_citation_ids}
 
     def _fallback_attribution(self, result: RetrievalResult) -> str:
         title = result.metadata.title or result.metadata.source_id

@@ -44,13 +44,19 @@ class WorkflowExecution(UuidPrimaryKeyMixin, TimestampMixin, Base):
     safety_status: Mapped[str] = mapped_column(String(64), nullable=False)
     retrieval_mode: Mapped[str] = mapped_column(String(64), nullable=False)
     confidence_score: Mapped[Decimal] = mapped_column(Numeric(5, 4), nullable=False)
-    evidence_metadata: Mapped[dict[str, object]] = mapped_column(JSONB, nullable=False, default=dict)
+    evidence_metadata: Mapped[dict[str, object]] = mapped_column(
+        JSONB, nullable=False, default=dict
+    )
     risk_metadata: Mapped[dict[str, object]] = mapped_column(JSONB, nullable=False, default=dict)
     safety_metadata: Mapped[dict[str, object]] = mapped_column(JSONB, nullable=False, default=dict)
-    escalation_metadata: Mapped[dict[str, object]] = mapped_column(JSONB, nullable=False, default=dict)
+    escalation_metadata: Mapped[dict[str, object]] = mapped_column(
+        JSONB, nullable=False, default=dict
+    )
     started_at: Mapped[datetime] = mapped_column(nullable=False)
     completed_at: Mapped[datetime] = mapped_column(nullable=False)
     latency_ms: Mapped[Decimal] = mapped_column(Numeric(12, 3), nullable=False)
 
-    clinical_case: Mapped["ClinicalCase | None"] = relationship(back_populates="workflow_executions")
+    clinical_case: Mapped["ClinicalCase | None"] = relationship(
+        back_populates="workflow_executions"
+    )
     audit_logs: Mapped[list["AuditLog"]] = relationship(back_populates="workflow_execution")

@@ -1,6 +1,6 @@
 import pytest
-
 from clinical_ai_platform.core.settings import Environment, LlmProvider, Settings, VectorProvider
+from pydantic import SecretStr
 
 
 def test_settings_exposes_grouped_configuration() -> None:
@@ -19,7 +19,7 @@ def test_production_settings_require_secret_and_hardened_flags() -> None:
     settings = Settings(
         environment=Environment.PRODUCTION,
         enable_docs=False,
-        app_secret_key="production-secret",
+        app_secret_key=SecretStr("synthetic-test-value"),
     )
 
     settings.validate_for_runtime()

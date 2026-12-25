@@ -203,9 +203,7 @@ def modality_component(request: UncertaintyScoringRequest) -> UncertaintyCompone
 
 def risk_stability_component(request: UncertaintyScoringRequest) -> UncertaintyComponent:
     base = (
-        request.risk_analysis_confidence
-        if request.risk_analysis_confidence is not None
-        else 0.45
+        request.risk_analysis_confidence if request.risk_analysis_confidence is not None else 0.45
     )
     trend_penalty = min(0.25, 0.05 * request.unstable_trend_count)
     factor_penalty = min(0.20, 0.02 * request.risk_factor_count)
@@ -316,9 +314,9 @@ def aggregate_confidence(components: list[UncertaintyComponent]) -> float:
     weight_sum = sum(component.weight for component in components)
     if weight_sum == 0:
         return 0.0
-    score = sum(
-        component.confidence_score * component.weight for component in components
-    ) / weight_sum
+    score = (
+        sum(component.confidence_score * component.weight for component in components) / weight_sum
+    )
     return clamp01(score)
 
 

@@ -1,8 +1,12 @@
 from __future__ import annotations
 
-from sqlalchemy.ext.asyncio import AsyncSession
+from typing import Any
 
 from clinical_ai_agents import SafetyAwareClinicalWorkflowRunner
+from clinical_ai_platform.observability import bind_execution_context, get_logger
+from clinical_ai_platform.persistence.workflow_persistence import WorkflowPersistenceService
+from sqlalchemy.ext.asyncio import AsyncSession
+
 from clinical_ai_api.core.agent_container import SAFETY_AWARE_WORKFLOW_EXECUTION_ORDER
 from clinical_ai_api.core.errors import AppError
 from clinical_ai_api.schemas.workflows import (
@@ -14,9 +18,6 @@ from clinical_ai_api.services.workflow_mapping import (
     from_safety_aware_output,
     to_safety_aware_request,
 )
-from clinical_ai_platform.observability import bind_execution_context, get_logger
-from clinical_ai_platform.persistence.workflow_persistence import WorkflowPersistenceService
-
 
 logger = get_logger(__name__)
 
@@ -121,7 +122,9 @@ class EvidenceGroundingWorkflowService:
                 request_id=request_id,
                 correlation_id=correlation_id,
                 error_code="clinical_reliability_workflow_failed",
-                error_message="Clinical reliability workflow failed before a response could be produced.",
+                error_message=(
+                    "Clinical reliability workflow failed before a response could be produced."
+                ),
             )
             raise AppError(
                 code="clinical_reliability_workflow_failed",
@@ -144,7 +147,9 @@ class EvidenceGroundingWorkflowService:
                 request_id=request_id,
                 correlation_id=correlation_id,
                 error_code="clinical_reliability_workflow_failed",
-                error_message="Clinical reliability workflow completed with a failed agent execution.",
+                error_message=(
+                    "Clinical reliability workflow completed with a failed agent execution."
+                ),
             )
             raise AppError(
                 code="clinical_reliability_workflow_failed",

@@ -29,4 +29,3 @@ __all__ = [
     "evaluate_safety_benchmark",
     "synthetic_safety_benchmark_strategy",
 ]
-

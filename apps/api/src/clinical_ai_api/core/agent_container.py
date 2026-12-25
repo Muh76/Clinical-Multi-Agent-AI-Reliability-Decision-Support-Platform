@@ -62,7 +62,9 @@ class AgentContainer:
 
 def build_agent_container(settings: Settings) -> AgentContainer:
     if not settings.agents.enabled:
-        logger.warning("agents_disabled", message="Agent workflow runners are disabled by configuration.")
+        logger.warning(
+            "agents_disabled", message="Agent workflow runners are disabled by configuration."
+        )
         return _build_disabled_container()
 
     retrieval_service = build_local_retrieval_service()

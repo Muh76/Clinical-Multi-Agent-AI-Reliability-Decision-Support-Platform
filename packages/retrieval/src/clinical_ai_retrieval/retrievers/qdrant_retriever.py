@@ -8,7 +8,12 @@ from clinical_ai_retrieval.fusion import fuse_results
 from clinical_ai_retrieval.observability import QdrantSearchMetadata, elapsed_ms
 from clinical_ai_retrieval.qdrant import QdrantVectorStore
 from clinical_ai_retrieval.retrievers.types import RetrieverOutput
-from clinical_ai_retrieval.schemas import RetrievalBackend, RetrievalMode, RetrievalQuery, RetrievalResult
+from clinical_ai_retrieval.schemas import (
+    RetrievalBackend,
+    RetrievalMode,
+    RetrievalQuery,
+    RetrievalResult,
+)
 from clinical_ai_retrieval.scoring import attach_reliability_scores
 
 

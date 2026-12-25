@@ -70,8 +70,8 @@ def reciprocal_rank_fusion(
     for result_list in (dense_results, bm25_results):
         for rank, result in enumerate(result_list, start=1):
             merged.setdefault(result.chunk_id, result)
-            scores[result.chunk_id] = (
-                scores.get(result.chunk_id, 0.0) + 1.0 / (rank_constant + rank)
+            scores[result.chunk_id] = scores.get(result.chunk_id, 0.0) + 1.0 / (
+                rank_constant + rank
             )
     ranked = sorted(
         (

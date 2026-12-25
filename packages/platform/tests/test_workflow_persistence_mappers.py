@@ -110,7 +110,9 @@ def test_evidence_metadata_from_response_extracts_scores() -> None:
     metadata = evidence_metadata_from_response(_sample_response())
     assert metadata["evidence_count"] == 1
     assert metadata["citation_count"] == 1
+    assert isinstance(metadata["evidence_items"], list)
     assert metadata["evidence_items"][0]["source_id"] == "local-renal-dosing"
+    assert isinstance(metadata["retrieval_metadata"], dict)
     assert metadata["retrieval_metadata"]["retrieval_mode"] == "local_corpus"
 
 
@@ -130,6 +132,7 @@ def test_safety_metadata_from_response_includes_approval() -> None:
     metadata = safety_metadata_from_response(_sample_response())
     assert metadata["safety_status"] == "requires_review"
     assert metadata["safety_event_count"] == 1
+    assert isinstance(metadata["approval_requirements"], dict)
     assert metadata["approval_requirements"]["required"] is True
 
 
@@ -137,7 +140,9 @@ def test_escalation_metadata_from_response_includes_indicators() -> None:
     from clinical_ai_platform.persistence.mappers import escalation_metadata_from_response
 
     metadata = escalation_metadata_from_response(_sample_response())
+    assert isinstance(metadata["escalation_indicators"], list)
     assert len(metadata["escalation_indicators"]) == 1
+    assert isinstance(metadata["escalation_decision"], dict)
     assert metadata["escalation_decision"]["interruption"]["requires_human_review"] is True
 
 
